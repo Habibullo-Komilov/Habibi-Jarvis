@@ -417,7 +417,7 @@ export function registerProgrammerIpc(ctx: MainCtx, win: () => BrowserWindow | n
   );
 
   // Nur Testmodus (JARVIS_SMOKE_PROG=1): ein echter Modul-Lauf ohne Klicks, Ergebnis ins Protokoll.
-  // Die Freigabe gilt in diesem Modus als erteilt (Test durch Muse mit des Nutzers Auftrag).
+  // Die Freigabe gilt in diesem Modus als erteilt (Test durch Muse mit Alexs Auftrag).
   if (process.env.JARVIS_SMOKE_PROG === '1') {
     setTimeout(() => {
       void (async () => {

@@ -1,6 +1,6 @@
 // 1.1.1 (Phase 6, korrigiert): Agenten-Team, Offline-Gehirn-Status, RAG-Wissensbasis, OCR,
 // Recherche, Übersetzer, Video-Werkbank 3.0, Programmierer 2.0. Kontinuierliche Kamera-/
-// Bildschirm-Sessions sind auf des Nutzers Wunsch NICHT enthalten – die bestehenden
+// Bildschirm-Sessions sind auf Alexs Wunsch NICHT enthalten – die bestehenden
 // Kamera-Funktionen (an/aus, „Was siehst du?“) bleiben unverändert. Sicherheitsregeln:
 // Freigabekarten für PC-/Programmierer-Schritte, keine Bildspeicherung (OCR-Tempdatei wird
 // sofort gelöscht), Schlüssel nur aus dem DPAPI-Tresor, ehrliche Status statt Fake.

@@ -20,6 +20,17 @@ Habibi Jarvis ist eine Desktop-App (Electron + React + TypeScript), die auf dein
 - **🖥️ PC-Steuerung:** Dateien finden, Programme öffnen, Einstellungen ändern – immer mit Freigabekarte und Blocklist für Bank-/Passwort-Fenster.
 - **🤟 Gebärden:** Eigene Gebärden trainieren und erkennen (DTW), Gebärden-Gesprächsmodus, Mundsteuerung (experimentell).
 - **Office & E-Mail:** PowerPoint/Word/Excel mit Bildern erstellen, Gmail/Outlook lesen und – nur nach deiner Freigabe – senden.
+- **🕌 Gebetszeiten:** Alle fünf Zeiten + Sonnenaufgang offline berechnet (Methoden MWL/ISNA/Egypt/Diyanet, Asr hanafi/shafi'i), Erinnerung nur nach Einschalten.
+- **📱 Handy-Einrichtungs-Assistent (1.3.0):** Geführte Einrichtung in vier Schritten mit echter ADB-Prüfung, plus Geräte-Übersicht „was geht mit welchem Gerät“.
+- **🛡️ Agenten-Supervisor (1.3.0):** Prüft Team-Ergebnisse auf Vollständigkeit, Quellen und Widersprüche – ehrlich „geprüft“ oder „unsicher“, mit Selbsttest Team gegen Einzel-Agent.
+- **📚 Lernen 3.0 (1.3.0):** Wiederholung mit Fälligkeit (SM-2-ähnlich), Wissens-Netz, Lernblatt-Generator in fünf Stilen mit Quellen, „10 Begriffe auf einem Bild“.
+- **🩺 Pflege-Simulationen & Fall-Training (1.3.0):** Blutkreislauf, Atmung, Blutdruck-Regler (Lernmodelle), sechs Übungsfälle (u. a. Schlaganfall/FAST) – ersetzt keine Ausbildung.
+- **🎆 Kosmos-Erweiterungen (1.3.0):** Partikel-Formen und -Wörter, Foto-zu-Partikel mit Rahmen und Geschenk-Modus, Gehirn-Ansicht, Sync-Ringe, Szenen (Schnee/Regen/Sterne), Partikel-Katze.
+- **👁️ Kamera-Hilfe (1.3.0):** Erkennungs-Kästen nur für Gegenstände/Text, Müdigkeits-Wächter (Standard AUS, nichts wird gespeichert).
+- **🎬 Video-Werkbank 5.0 & Content-Pipeline (1.3.0):** Speed-Ramps, Freeze, Story-Animation, Hook-Varianten, Storyboard-Freigabe, selbst erzeugte SFX; Content-Pipeline Idee → Post mit ehrlichen Zahlen.
+- **❤️ Gesundheit, 🛡️ Sicherheit, 🖼️ Fotos, 🧾 Solo-Firma, 🏠 Zuhause, 🛋️ Raum-Planer (1.3.0):** Gewohnheiten + optionale Schlaf-Erinnerung, Verteidigungs-Checks (netstat/Updates), lokaler Foto-Ordner ohne Lösch-Automatik, Angebots-/Rechnungs-Entwürfe, Heimnetz-Geräte, Raum-Planer.
+- **✨ Prompt-Verbesserer & 📊 Nutzungs-Übersicht (1.3.0):** Vage Anfrage → präziser Prompt mit Vorher/Nachher-Karte; lokale Nutzungs-Zähler ohne Inhalte und ohne Cloud.
+- **🧍 Lebendige Büro-Figur (1.3.0):** Die Avatar-Figur geht in ihrer Büro-Szene zum passenden Bereich, „drückt“ den Knopf und wartet sichtbar an Freigabe-Karten – abschaltbar, mit Ruhe-Modus.
 
 ## Sicherheit & Datenschutz (wichtig)
 

@@ -371,19 +371,13 @@ export function registerPhase5Ipc(ctx: MainCtx, win: () => BrowserWindow | null)
         await shell.openPath(found);
         return true;
       }
-      // Anleitung im docs-Ordner der App suchen (Entwicklung + installierte App).
-      const projCandidates = [
-        path.join(app.getAppPath(), 'docs'),
-        path.join(process.cwd(), 'docs'),
-      ];
-      for (const proj of projCandidates) {
-        const guide = path.join(proj, 'HANDY-STEUERUNG-EINRICHTUNG.md');
-        if (fs.existsSync(guide)) {
-          await shell.openPath(guide);
-          return true;
-        }
+      // Ehrlich: Anleitung liegt im Projektordner – Ordner öffnen, damit Alex sie findet.
+      const proj = 'C:\\Users\\User\\source\\repos\\HABIBI JARVIS\\habibi-desktop\\docs';
+      if (fs.existsSync(proj)) {
+        await shell.openPath(path.join(proj, 'HANDY-STEUERUNG-EINRICHTUNG.md'));
+        return true;
       }
-      throw new Error('Die Anleitung wurde nicht gefunden. Sie liegt im docs-Ordner des Projekts.');
+      throw new Error('Die Anleitung wurde nicht gefunden. Bitte Muse fragen.');
     })
   );
 

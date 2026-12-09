@@ -76,16 +76,15 @@ export class DocSearch {
     for (const r of rows) {
       if (!r?.u) continue;
       const p = urlToPath(String(r.u));
-      const key = String(r.n || path.basename(p)).toLowerCase();
+      const key = String(r.n || path.win32.basename(p)).toLowerCase();
       if (seen.has(key) || key.startsWith('~$')) continue; // doppelt (z. B. Handy-Spiegel) oder Office-Sperrdatei
       seen.add(key);
       // Sicherheitsnetz: nur Dateien im eigenen Benutzerordner
-      const normSep = (s: string) => s.replace(/\//g, '\\').toLowerCase();
-      if (!normSep(p).startsWith(normSep(this.userDir) + '\\')) continue;
+      if (!p.toLowerCase().startsWith(this.userDir.toLowerCase() + '\\')) continue;
       const id = Math.random().toString(36).slice(2, 10);
       this.paths.set(id, p);
-      const rel = path.win32.relative(this.userDir, path.win32.dirname(p)); // Windows-Pfade auch auf anderen Systemen korrekt zerlegen
-      hits.push({ id, name: String(r.n || path.basename(p)), folder: rel || 'Benutzerordner', modified: Date.parse(r.d) || 0, ext: String(r.e || path.extname(p)).toLowerCase() });
+      const rel = path.win32.relative(this.userDir, path.win32.dirname(p));
+      hits.push({ id, name: String(r.n || path.win32.basename(p)), folder: rel || 'Benutzerordner', modified: Date.parse(r.d) || 0, ext: String(r.e || path.win32.extname(p)).toLowerCase() });
     }
     // Speicher klein halten
     while (this.paths.size > 100) this.paths.delete(this.paths.keys().next().value as string);
