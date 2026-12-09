@@ -70,7 +70,7 @@ describe('0.95: Notfall-Ablauf (reine Logik)', () => {
     expect(parseEmergencyAnswer('Atmet nicht')).toBe('no');
     expect(parseEmergencyAnswer('Alles gut')).toBe('end');
     expect(parseEmergencyAnswer('Wiederbelebung')).toBe('cpr');
-    expect(parseEmergencyAnswer('Wie ist das Wetter heute in Beispielstadt und morgen?')).toBeNull();
+    expect(parseEmergencyAnswer('Wie ist das Wetter heute in Berlin und morgen?')).toBeNull();
   });
   it('Start-Befehle: Notfall/Hilfe ja, lange Sätze nein', () => {
     expect(isEmergencyStartCommand('Jarvis, Notfall')).toBe(true);
@@ -86,15 +86,15 @@ describe('0.95: Notfall-Ablauf (reine Logik)', () => {
     expect(skipReviewInEmergency(null)).toBe(false);
   });
   it('Nachricht an Vertrauensperson: Ort, Lage, Test-Kennzeichnung', () => {
-    const msg = buildTrustedMessage({ userName: 'Alex', address: 'Musterstraße 1', place: 'Beispielstadt', answers: { called112: true, breathing: false }, testMode: false });
-    expect(msg).toMatch(/Musterstraße 1, Beispielstadt/);
+    const msg = buildTrustedMessage({ userName: 'Alex', address: 'Musterstraße 1', place: 'Berlin', answers: { called112: true, breathing: false }, testMode: false });
+    expect(msg).toMatch(/Musterstraße 1, Berlin/);
     expect(msg).toMatch(/112 ist angerufen/);
     expect(msg).toMatch(/Wiederbelebung/);
-    expect(buildTrustedMessage({ userName: 'X', address: '', place: 'Beispielstadt', answers: {}, testMode: true })).toMatch(/\[TEST/);
+    expect(buildTrustedMessage({ userName: 'X', address: '', place: 'Berlin', answers: {}, testMode: true })).toMatch(/\[TEST/);
   });
   it('Standort-Zeile ist ehrlich bei fehlender Adresse', () => {
-    expect(emergencyLocationLine('Musterstraße 1', 'Beispielstadt')).toBe('Musterstraße 1, Beispielstadt');
-    expect(emergencyLocationLine('', 'Beispielstadt')).toMatch(/nicht eingetragen/);
+    expect(emergencyLocationLine('Musterstraße 1', 'Berlin')).toBe('Musterstraße 1, Berlin');
+    expect(emergencyLocationLine('', 'Berlin')).toMatch(/nicht eingetragen/);
     expect(emergencyLocationLine('', '')).toMatch(/nicht eingetragen/);
   });
 });

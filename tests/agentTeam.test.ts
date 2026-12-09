@@ -192,13 +192,13 @@ describe('runBoard – Ausführung', () => {
     const { board, task } = await boardMitZiel('Recherchiere Diabetes');
     await runBoard(board, {
       stepRunner: async () => {
-        throw new Error('401 mit Bearer gsk_DUMMYGEHEIM0004 abgelehnt');
+        throw new Error('401 mit Bearer gsk_geheim123 abgelehnt');
       },
       clock: fixedClock,
     });
     expect(task.schritte[0]?.status).toBe('fehlgeschlagen');
     expect(task.schritte[0]?.fehler).toContain('Konnte nicht ausgeführt werden');
-    expect(task.schritte[0]?.fehler).not.toContain('gsk_DUMMYGEHEIM0004');
+    expect(task.schritte[0]?.fehler).not.toContain('gsk_geheim123');
   });
 
   it('läuft unabhängige Schritte parallel (max. 3) und abhängige nacheinander', async () => {

@@ -72,18 +72,18 @@ describe('PC-Befehle erweitert', () => {
 });
 
 describe('Aufräum-Regeln', () => {
-  const home = 'C:\\Users\\Test';
+  const home = 'C:\\Users\\User';
   it('persönliche Dateien nie', () => {
-    expect(isPersonalFile('C:\\Users\\Test\\Downloads\\Telegram Desktop\\video.mp4')).toBe(true);
-    expect(isPersonalFile('C:\\Users\\Test\\Documents\\Brief.pdf')).toBe(true);
-    expect(isPersonalFile('C:\\Users\\Test\\Downloads\\setup.exe')).toBe(false);
+    expect(isPersonalFile('C:\\Users\\User\\Downloads\\Telegram Desktop\\video.mp4')).toBe(true);
+    expect(isPersonalFile('C:\\Users\\User\\Documents\\Brief.pdf')).toBe(true);
+    expect(isPersonalFile('C:\\Users\\User\\Downloads\\setup.exe')).toBe(false);
   });
   it('nur erlaubte Posten', () => {
-    expect(cleanupAllowed({ kind: 'download-installer', path: 'C:\\Users\\Test\\Downloads\\setup.exe' }, home)).toBe(true);
-    expect(cleanupAllowed({ kind: 'download-installer', path: 'C:\\Users\\Test\\Downloads\\foto.jpg' }, home)).toBe(false);
-    expect(cleanupAllowed({ kind: 'temp', path: 'C:\\Users\\Test\\AppData\\Local\\Temp' }, home)).toBe(true);
-    expect(cleanupAllowed({ kind: 'jarvis-installer', path: 'C:\\Users\\Test\\AppData\\Roaming\\Habibi Jarvis\\x.exe' }, home)).toBe(false);
-    expect(cleanupAllowed({ kind: 'telegram-cache', path: 'C:\\Users\\Test\\Downloads\\Telegram Desktop\\cache' }, home)).toBe(true);
+    expect(cleanupAllowed({ kind: 'download-installer', path: 'C:\\Users\\User\\Downloads\\setup.exe' }, home)).toBe(true);
+    expect(cleanupAllowed({ kind: 'download-installer', path: 'C:\\Users\\User\\Downloads\\foto.jpg' }, home)).toBe(false);
+    expect(cleanupAllowed({ kind: 'temp', path: 'C:\\Users\\User\\AppData\\Local\\Temp' }, home)).toBe(true);
+    expect(cleanupAllowed({ kind: 'jarvis-installer', path: 'C:\\Users\\User\\AppData\\Roaming\\Habibi Jarvis\\x.exe' }, home)).toBe(false);
+    expect(cleanupAllowed({ kind: 'telegram-cache', path: 'C:\\Users\\User\\Downloads\\Telegram Desktop\\cache' }, home)).toBe(true);
   });
   it('alte Jarvis-Installer erkennen', () => {
     expect(isOldJarvisInstaller('Habibi-Jarvis-Setup-0.93.0-arm64.exe', '0.95.0')).toBe(true);
@@ -128,7 +128,7 @@ describe('Diktier-Modus (Knopf) vs. Freisprech', () => {
     expect(suggestGain(0.1)).toBe(1);
   });
   it('Groq-Prompt enthält deutschen Kontext + Eigennamen', () => {
-    for (const w of ['Jarvis', 'Gebärdensprache', 'Pflege', 'Dekubitus', 'Mikrofon']) expect(GROQ_PROMPT).toContain(w);
+    for (const w of ['Jarvis', 'Gebärdensprache', 'Berlin', 'Pflege', 'Alex', 'Alex']) expect(GROQ_PROMPT).toContain(w);
   });
 });
 

@@ -8,7 +8,7 @@ describe('0.36: deutsch vorlesen', () => {
     expect(speakGerman('Um 09:00 Uhr geht es los.')).toBe('Um 9 Uhr geht es los.');
   });
   it('keine Pfade, Links, Zeichen', () => {
-    expect(speakGerman('Gespeichert unter C:\\Users\\Test\\Documents\\Jarvis\\Klima.pptx.')).toBe('Gespeichert unter.');
+    expect(speakGerman('Gespeichert unter C:\\Users\\User\\Documents\\Jarvis\\Klima.pptx.')).toBe('Gespeichert unter.');
     expect(speakGerman('Datei Klima.pptx ist fertig.')).toBe('Datei die Präsentation ist fertig.');
     expect(speakGerman('Betreff: „Dienstplan“ – heute; siehe https://x.de')).toBe('Betreff, Dienstplan, heute, siehe');
     expect(speakGerman('Fertig ✅ 🎉')).toBe('Fertig');

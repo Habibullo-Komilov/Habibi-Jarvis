@@ -33,10 +33,10 @@ describe('0.93 Auto-Gedächtnis: Fakten erkennen', () => {
     expect(isSensitiveMemory('Der Benutzer mag Fußball.')).toBe(false);
   });
   it('KI-Vorschläge werden gefiltert', () => {
-    const raw = '[{"text":"Der Benutzer wohnt in Beispielstadt.","confidence":0.9},{"text":"Das Passwort ist abc12345","confidence":0.9}]';
+    const raw = '[{"text":"Der Benutzer wohnt in Berlin.","confidence":0.9},{"text":"Das Passwort ist abc12345","confidence":0.9}]';
     const facts = parseExtractedFacts(raw);
     expect(facts).toHaveLength(1);
-    expect(facts[0].text).toContain('Beispielstadt');
+    expect(facts[0].text).toContain('Berlin');
     expect(parseExtractedFacts('kein json')).toEqual([]);
   });
 });
@@ -92,7 +92,7 @@ describe('0.93 Datei- und Web-Aktionen', () => {
   it('erkennt Datei-Suche, Ordner, Websuche, Status', () => {
     expect(parseFileAction('Jarvis, suche die Datei Mietvertrag')).toEqual({ kind: 'find', query: 'Mietvertrag' });
     expect(parseFileAction('Öffne Downloads')).toEqual({ kind: 'folder', folder: 'downloads' });
-    expect(parseFileAction('Suche im Internet nach Wetter Beispielstadt')).toEqual({ kind: 'websearch', query: 'Wetter Beispielstadt' });
+    expect(parseFileAction('Suche im Internet nach Wetter Berlin')).toEqual({ kind: 'websearch', query: 'Wetter Berlin' });
     expect(parseFileAction('Wie geht es dem PC?')).toEqual({ kind: 'status' });
     expect(parseFileAction('Was ist ein Mietvertrag?')).toBeNull();
   });

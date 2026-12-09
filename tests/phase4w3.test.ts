@@ -143,18 +143,18 @@ describe('Diagnose-Ampeln (Punkt 7)', () => {
 });
 
 const J = (patch: Partial<BahnJourney>): BahnJourney => ({
-  id: 'x', from: 'Beispielstadt', to: 'Hannover Hbf', departure: '2026-12-09T08:30:00.000Z', arrival: '2026-12-09T09:15:00.000Z',
+  id: 'x', from: 'Berlin', to: 'Hannover Hbf', departure: '2026-12-09T08:30:00.000Z', arrival: '2026-12-09T09:15:00.000Z',
   delayMin: 0, transfers: 0, platform: '3', trains: ['RE 70'], ...patch
 });
 
 describe('Bahn (Punkt 9)', () => {
   const now = new Date('2026-12-08T20:00:00');
   it('Befehle parsen: von/nach, nur nach (Heimatort), Überwachen, morgen + Uhrzeit', () => {
-    expect(parseBahnCommand('Zug von Beispielstadt nach Hannover morgen um 8:30', { now })).toMatchObject({ kind: 'search', from: 'Beispielstadt', to: 'Hannover' });
-    const c = parseBahnCommand('Zug von Beispielstadt nach Hannover morgen um 8:30', { now })!;
+    expect(parseBahnCommand('Zug von Berlin nach Hannover morgen um 8:30', { now })).toMatchObject({ kind: 'search', from: 'Berlin', to: 'Hannover' });
+    const c = parseBahnCommand('Zug von Berlin nach Hannover morgen um 8:30', { now })!;
     expect(new Date(c.when).getDate()).toBe(9);
-    expect(parseBahnCommand('Zug nach Hannover', { home: 'Beispielstadt', now })).toMatchObject({ kind: 'search', from: 'Beispielstadt', to: 'Hannover', when: '' });
-    expect(parseBahnCommand('Überwache meinen Zug nach Hannover', { home: 'Beispielstadt', now })).toMatchObject({ kind: 'watch', to: 'Hannover' });
+    expect(parseBahnCommand('Zug nach Hannover', { home: 'Berlin', now })).toMatchObject({ kind: 'search', from: 'Berlin', to: 'Hannover', when: '' });
+    expect(parseBahnCommand('Überwache meinen Zug nach Hannover', { home: 'Berlin', now })).toMatchObject({ kind: 'watch', to: 'Hannover' });
     expect(parseBahnCommand('Überwache meinen Zug', { now })).toMatchObject({ kind: 'watch', to: '' });
     expect(parseBahnCommand('Wie ist das Wetter?', { now })).toBeNull();
   });
@@ -176,14 +176,14 @@ describe('Bahn (Punkt 9)', () => {
     const raw = {
       legs: [
         {
-          origin: { id: '8000152', name: 'Beispielstadt' }, destination: { id: '8000152', name: 'Hannover Hbf' },
+          origin: { id: '8000152', name: 'Berlin' }, destination: { id: '8000152', name: 'Hannover Hbf' },
           departure: '2026-12-09T08:37:00+01:00', plannedDeparture: '2026-12-09T08:30:00+01:00',
           arrival: '2026-12-09T09:15:00+01:00', plannedArrival: '2026-12-09T09:15:00+01:00',
           departurePlatform: '3', line: { name: 'RE 70' }
         }
       ]
     };
-    const j = mapApiJourney(raw, 'Beispielstadt', 'Hannover')!;
+    const j = mapApiJourney(raw, 'Berlin', 'Hannover')!;
     expect(j.delayMin).toBe(7);
     expect(j.platform).toBe('3');
     expect(j.trains).toEqual(['RE 70']);
@@ -192,14 +192,14 @@ describe('Bahn (Punkt 9)', () => {
   it('mapDbfDeparture: Direktverbindung nur, wenn Ziel nach dem Start auf der Route liegt', () => {
     const raw = {
       train: 'SBH S5', scheduledDeparture: '22:20', delayDeparture: 4, platform: '3', isCancelled: 0, destination: 'Hannover Flughafen',
-      route: [{ name: 'Paderborn Hbf' }, { name: 'Beispielstadt' }, { name: 'Springe' }, { name: 'Hannover Hbf' }, { name: 'Hannover Flughafen' }]
+      route: [{ name: 'Paderborn Hbf' }, { name: 'Berlin' }, { name: 'Springe' }, { name: 'Hannover Hbf' }, { name: 'Hannover Flughafen' }]
     };
-    const j = mapDbfDeparture(raw, 'Beispielstadt', 'Hannover Hbf', new Date('2026-12-08T12:00:00'))!;
-    expect(j).toMatchObject({ from: 'Beispielstadt', to: 'Hannover Hbf', delayMin: 4, platform: '3', transfers: 0 });
+    const j = mapDbfDeparture(raw, 'Berlin', 'Hannover Hbf', new Date('2026-12-08T12:00:00'))!;
+    expect(j).toMatchObject({ from: 'Berlin', to: 'Hannover Hbf', delayMin: 4, platform: '3', transfers: 0 });
     expect(j.arrival).toBe('');
     expect(formatJourney(j, new Date('2026-12-08T12:00:00'))).toMatch(/Ankunftszeit siehe Aushang/);
-    expect(mapDbfDeparture(raw, 'Beispielstadt', 'Berlin Hbf', new Date())).toBeNull();
-    expect(mapDbfDeparture(raw, 'Hannover Hbf', 'Beispielstadt', new Date())).toBeNull();
+    expect(mapDbfDeparture(raw, 'Berlin', 'Berlin Hbf', new Date())).toBeNull();
+    expect(mapDbfDeparture(raw, 'Hannover Hbf', 'Berlin', new Date())).toBeNull();
   });
 });
 

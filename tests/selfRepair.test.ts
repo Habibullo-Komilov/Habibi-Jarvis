@@ -29,8 +29,8 @@ describe('Selbst-Reparatur (Teil 4)', () => {
     const lines = tailLines(path.join(d, 'jarvis.log'));
     expect(lines).toHaveLength(40);
     expect(lines[0]).toBe('Zeile 10');
-    const text = buildReport({ what: 'Absturz mit gsk_DUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMYDUMMY0005', version: '0.34.0', logLines: ['key=sk-abcdefghijklmnopqrstuvwxyz0123456789'] });
-    expect(text).not.toMatch(/gsk_DUMMYDUMMYDUMMY|sk-abcdefghijklmnop/);
+    const text = buildReport({ what: 'Absturz mit gsk_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKL', version: '0.34.0', logLines: ['key=sk-abcdefghijklmnopqrstuvwxyz0123456789'] });
+    expect(text).not.toMatch(/gsk_abcdefghijklmnop|sk-abcdefghijklmnop/);
     expect(text).toMatch(/0\.34\.0/);
     const f = writeReport(d, text, new Date(2026, 10, 27, 9, 5));
     expect(path.basename(f!)).toBe('2026-11-27-0905.md');

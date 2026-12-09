@@ -19,7 +19,7 @@ import {
   type Approval
 } from '../src/shared/programmer';
 
-const HOME = 'C:\\Users\\Test';
+const HOME = 'C:\\Users\\User';
 
 describe('Status-Erkennung', () => {
   it('erkennt laufenden Container aus docker-ps-Ausgabe', () => {
@@ -40,9 +40,9 @@ describe('Status-Erkennung', () => {
 });
 
 describe('Befehlsbau (Docker)', () => {
-  const args = dockerRunArgs('C:\\Users\\Test\\Documents\\Jarvis-Projekte', 'gemini/gemini-3.8-flash');
+  const args = dockerRunArgs('C:\\Users\\User\\Documents\\Jarvis-Projekte', 'gemini/gemini-3.8-flash');
   it('mountet nur den Arbeitsordner und das Daten-Volume', () => {
-    expect(args).toContain('C:\\Users\\Test\\Documents\\Jarvis-Projekte:/projects');
+    expect(args).toContain('C:\\Users\\User\\Documents\\Jarvis-Projekte:/projects');
     expect(args).toContain('openhands-data:/home/openhands/.openhands');
     const mounts = args.filter((a) => a.includes(':/'));
     expect(mounts).toHaveLength(2);
@@ -66,27 +66,27 @@ describe('Befehlsbau (Docker)', () => {
 
 describe('Ordner-Regeln (Mount-Pfad-Prüfung)', () => {
   it('erlaubt einen Unterordner in Dokumente', () => {
-    expect(workspaceAllowed('C:\\Users\\Test\\Documents\\Jarvis-Projekte', HOME).ok).toBe(true);
+    expect(workspaceAllowed('C:\\Users\\User\\Documents\\Jarvis-Projekte', HOME).ok).toBe(true);
   });
   it('verbietet das ganze Home-Verzeichnis', () => {
     expect(workspaceAllowed(HOME, HOME).ok).toBe(false);
-    expect(workspaceAllowed('c:\\users\\test\\', HOME).ok).toBe(false);
+    expect(workspaceAllowed('c:\\users\\asus\\', HOME).ok).toBe(false);
   });
   it('verbietet Laufwerks-Wurzel, Windows und AppData', () => {
     expect(workspaceAllowed('C:\\', HOME).ok).toBe(false);
     expect(workspaceAllowed('C:\\Windows\\Temp', HOME).ok).toBe(false);
-    expect(workspaceAllowed('C:\\Users\\Test\\AppData\\Roaming\\Habibi Jarvis', HOME).ok).toBe(false);
+    expect(workspaceAllowed('C:\\Users\\User\\AppData\\Roaming\\Habibi Jarvis', HOME).ok).toBe(false);
   });
   it('Jarvis-Quellcode nur mit ausdrücklicher Wahl', () => {
-    const src = 'C:\\Users\\Test\\source\\repos\\HABIBI JARVIS\\habibi-desktop';
+    const src = 'C:\\Users\\User\\source\\repos\\HABIBI JARVIS\\habibi-desktop';
     expect(workspaceAllowed(src, HOME, false).ok).toBe(false);
     expect(workspaceAllowed(src, HOME, true).ok).toBe(true);
   });
   it('Projektname muss ein einfacher Ordnername sein', () => {
-    expect(projectPathOk('C:\\Users\\Test\\Documents\\Jarvis-Projekte', 'meine-webseite')).toBe(true);
-    expect(projectPathOk('C:\\Users\\Test\\Documents\\Jarvis-Projekte', '..\\geheim')).toBe(false);
-    expect(projectPathOk('C:\\Users\\Test\\Documents\\Jarvis-Projekte', 'a/b')).toBe(false);
-    expect(projectPathOk('C:\\Users\\Test\\Documents\\Jarvis-Projekte', '')).toBe(false);
+    expect(projectPathOk('C:\\Users\\User\\Documents\\Jarvis-Projekte', 'meine-webseite')).toBe(true);
+    expect(projectPathOk('C:\\Users\\User\\Documents\\Jarvis-Projekte', '..\\geheim')).toBe(false);
+    expect(projectPathOk('C:\\Users\\User\\Documents\\Jarvis-Projekte', 'a/b')).toBe(false);
+    expect(projectPathOk('C:\\Users\\User\\Documents\\Jarvis-Projekte', '')).toBe(false);
   });
   it('slugifiziert Projektnamen', () => {
     expect(projectSlug('Meine Webseite!')).toBe('meine-webseite');
@@ -96,7 +96,7 @@ describe('Ordner-Regeln (Mount-Pfad-Prüfung)', () => {
 });
 
 describe('Freigabe-Gate', () => {
-  const a: Approval = { task: 'Erstelle eine Webseite', project: 'meine-webseite', model: 'gemini/gemini-3.8-flash', workspace: 'C:\\Users\\Test\\Documents\\Jarvis-Projekte' };
+  const a: Approval = { task: 'Erstelle eine Webseite', project: 'meine-webseite', model: 'gemini/gemini-3.8-flash', workspace: 'C:\\Users\\User\\Documents\\Jarvis-Projekte' };
   it('akzeptiert exakt dieselbe Freigabe', () => {
     expect(approvalMatches(a, { ...a })).toBe(true);
   });
@@ -104,7 +104,7 @@ describe('Freigabe-Gate', () => {
     expect(approvalMatches(a, { ...a, task: 'Andere Aufgabe' })).toBe(false);
     expect(approvalMatches(a, { ...a, project: 'anderes' })).toBe(false);
     expect(approvalMatches(a, { ...a, model: 'gemini/anderes' })).toBe(false);
-    expect(approvalMatches(a, { ...a, workspace: 'C:\\Users\\Test\\Desktop' })).toBe(false);
+    expect(approvalMatches(a, { ...a, workspace: 'C:\\Users\\User\\Desktop' })).toBe(false);
     expect(approvalMatches(null, a)).toBe(false);
   });
 });

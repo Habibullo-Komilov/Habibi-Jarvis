@@ -5,7 +5,7 @@ describe('0.37: Mikrofon einrichten', () => {
   it('Ähnlichkeit', () => {
     expect(similarity('Jarvis, öffne Word.', 'Jarvis öffne Word')).toBe(1);
     expect(similarity('Erinnere mich morgen um neun Uhr an den Arzttermin.', 'Erinnere mich morgen um 9 Uhr an den Arzttermin')).toBe(1);
-    expect(similarity('Mein Name ist Alex.', 'Mein Name ist Alekz.')).toBeGreaterThan(UNDERSTOOD);
+    expect(similarity('Mein Name ist Alex.', 'Mein Name ist Aleks.')).toBeGreaterThan(UNDERSTOOD);
     expect(similarity('Fahr den Computer herunter.', 'Hallo wie geht es')).toBeLessThan(0.5);
   });
   it('wählt die bessere Einstellung', () => {

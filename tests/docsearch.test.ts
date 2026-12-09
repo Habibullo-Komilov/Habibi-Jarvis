@@ -36,8 +36,8 @@ describe('Suchanfrage sicher bauen', () => {
     expect(safeTerm('Lohn-abrechnung_2025.pdf')).toBe('Lohn-abrechnung_2025.pdf');
   });
   it('Benutzerordner, ohne AppData, Dateitypen, Wörter, Zeitraum', () => {
-    const sql = buildSearchSql({ terms: ["Telekom'; DROP"], exts: ['.pdf'], since: new Date(2026, 10, 17).getTime() }, 'C:\\Users\\Test');
-    expect(sql).toContain("SCOPE='file:C:/Users/Test'");
+    const sql = buildSearchSql({ terms: ["Telekom'; DROP"], exts: ['.pdf'], since: new Date(2026, 10, 17).getTime() }, 'C:\\Users\\User');
+    expect(sql).toContain("SCOPE='file:C:/Users/User'");
     expect(sql).toContain("NOT System.ItemUrl LIKE '%/AppData/%'");
     expect(sql).toContain("(System.FileExtension = '.pdf')");
     expect(sql).not.toMatch(/ IN \(/);
@@ -46,7 +46,7 @@ describe('Suchanfrage sicher bauen', () => {
     expect(sql.match(/'/g)!.length % 2).toBe(0); // keine offenen Anführungszeichen
   });
   it('Pfade aus der Windows-Suche', () => {
-    expect(urlToPath('file:C:/Users/Test/Downloads/Mein%20Vertrag.pdf')).toBe('C:\\Users\\Test\\Downloads\\Mein Vertrag.pdf');
+    expect(urlToPath('file:C:/Users/User/Downloads/Mein%20Vertrag.pdf')).toBe('C:\\Users\\User\\Downloads\\Mein Vertrag.pdf');
   });
 });
 
@@ -56,36 +56,36 @@ describe('Suche (mit nachgestellter Windows-Suche)', () => {
     const run = async (s: string) => {
       sql = s;
       return JSON.stringify([
-        { u: 'file:C:/Users/Test/Documents/Mietvertrag.pdf', n: 'Mietvertrag.pdf', d: '2026-03-01T10:00:00', e: '.pdf' },
+        { u: 'file:C:/Users/User/Documents/Mietvertrag.pdf', n: 'Mietvertrag.pdf', d: '2026-03-01T10:00:00', e: '.pdf' },
         { u: 'file:C:/Windows/System32/geheim.txt', n: 'geheim.txt', d: '2026-03-01T10:00:00', e: '.txt' }
       ]);
     };
-    const ds = new DocSearch(run, 'C:\\Users\\Test');
+    const ds = new DocSearch(run, 'C:\\Users\\User');
     const hits = await ds.search({ terms: ['Mietvertrag'], exts: [] });
     expect(sql).toContain('Mietvertrag');
     expect(hits).toHaveLength(1);
     expect(hits[0]).toMatchObject({ name: 'Mietvertrag.pdf', folder: 'Documents', ext: '.pdf' });
-    expect(ds.pathOf(hits[0].id)).toBe('C:\\Users\\Test\\Documents\\Mietvertrag.pdf');
+    expect(ds.pathOf(hits[0].id)).toBe('C:\\Users\\User\\Documents\\Mietvertrag.pdf');
     expect(ds.pathOf('unbekannt')).toBeUndefined();
   });
   it('ohne Doppelte (Laptop vor Handy-Spiegel) und ohne Office-Sperrdateien', async () => {
     const ds = new DocSearch(
       async () =>
         JSON.stringify([
-          { u: 'file:C:/Users/Test/CrossDevice/Handy/x.pdf', n: 'x.pdf', d: '', e: '.pdf' },
-          { u: 'file:C:/Users/Test/Downloads/x.pdf', n: 'x.pdf', d: '', e: '.pdf' },
-          { u: 'file:C:/Users/Test/Downloads/~$brief.docx', n: '~$brief.docx', d: '', e: '.docx' }
+          { u: 'file:C:/Users/User/CrossDevice/Handy/x.pdf', n: 'x.pdf', d: '', e: '.pdf' },
+          { u: 'file:C:/Users/User/Downloads/x.pdf', n: 'x.pdf', d: '', e: '.pdf' },
+          { u: 'file:C:/Users/User/Downloads/~$brief.docx', n: '~$brief.docx', d: '', e: '.docx' }
         ]),
-      'C:\\Users\\Test'
+      'C:\\Users\\User'
     );
     const hits = await ds.search({ terms: ['x'], exts: [] });
     expect(hits.map((h) => h.folder)).toEqual(['Downloads']);
-    expect(buildSearchSql({ terms: ['x'], exts: [] }, 'C:\\Users\\Test')).toContain("NOT System.FileName LIKE '~$%'");
+    expect(buildSearchSql({ terms: ['x'], exts: [] }, 'C:\\Users\\User')).toContain("NOT System.FileName LIKE '~$%'");
   });
   it('ein einzelnes Ergebnis (PowerShell liefert dann ein Objekt) und leere Ergebnisse', async () => {
-    const one = new DocSearch(async () => JSON.stringify({ u: 'file:C:/Users/Test/a.txt', n: 'a.txt', d: '', e: '.txt' }), 'C:\\Users\\Test');
+    const one = new DocSearch(async () => JSON.stringify({ u: 'file:C:/Users/User/a.txt', n: 'a.txt', d: '', e: '.txt' }), 'C:\\Users\\User');
     expect((await one.search({ terms: ['a'], exts: [] }))[0].folder).toBe('Benutzerordner');
-    const none = new DocSearch(async () => '', 'C:\\Users\\Test');
+    const none = new DocSearch(async () => '', 'C:\\Users\\User');
     expect(await none.search({ terms: ['x'], exts: [] })).toEqual([]);
   });
   it('gesprochene Antwort', () => {

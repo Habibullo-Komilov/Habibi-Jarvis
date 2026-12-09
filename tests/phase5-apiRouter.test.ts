@@ -38,7 +38,7 @@ function keySource(keys: Partial<Record<ProviderId, string>>): KeySource {
 }
 
 const ALL_KEYS: Partial<Record<ProviderId, string>> = {
-  groq: 'gsk_DUMMYTESTKEY0001',
+  groq: 'gsk_testgroqkey123',
   openrouter: 'sk-or-testopenrouterkey',
   gemini: 'AIzaTestGeminiKey',
   cerebras: 'csk-testcerebraskey',
@@ -148,10 +148,10 @@ describe('detectProviderByKey', () => {
 
 describe('redactSecrets', () => {
   it('entfernt den übergebenen Key aus dem Text', () => {
-    const out = redactSecrets('Fehler mit gsk_DUMMYGEHEIM0004 passiert', [
-      'gsk_DUMMYGEHEIM0004',
+    const out = redactSecrets('Fehler mit gsk_geheim123 passiert', [
+      'gsk_geheim123',
     ]);
-    expect(out).not.toContain('gsk_DUMMYGEHEIM0004');
+    expect(out).not.toContain('gsk_geheim123');
     expect(out).toContain('[KEY ENTFERNT]');
   });
 

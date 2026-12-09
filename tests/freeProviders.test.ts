@@ -56,7 +56,7 @@ describe('Schlüsselprüfung', () => {
   it('„sk-…“-Schlüssel sind bei Zusatz-Anbietern erlaubt', () => {
     expect(keyProblem('openrouter', 'sk-or-v1-' + 'a'.repeat(40))).toBeNull();
     expect(keyProblem('siliconflow', 'sk-' + 'b'.repeat(40))).toBeNull();
-    expect(keyProblem('mistral', 'A1b2C3d4' + 'E5f6G7h8I9j0K1l2M3n4O5p6')).toBeNull();
+    expect(keyProblem('mistral', 'A1b2C3d4' + 'E5f6G7h8I9j0K1l2M3n4O5p6' /* Test-Dummy, kein echter Key */)).toBeNull();
   });
   it('eindeutig fremde Schlüssel (Gemini, Groq) werden weiter erkannt', () => {
     expect(keyProblem('mistral', 'gsk_' + 'c'.repeat(40))).toMatch(/Groq/);

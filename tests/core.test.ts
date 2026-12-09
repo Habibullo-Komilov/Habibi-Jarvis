@@ -153,7 +153,7 @@ describe('System-Prompt', () => {
 
 describe('Teil 3c: Vorlese-Säuberung', () => {
   it('liest keine Pfade, Links, Tabellen, Klammern, Zeitstempel', () => {
-    expect(cleanForSpeech('Gespeichert unter C:\\Users\\Test\\brief.docx und fertig.')).toBe('Gespeichert unter und fertig.');
+    expect(cleanForSpeech('Gespeichert unter C:\\Users\\User\\brief.docx und fertig.')).toBe('Gespeichert unter und fertig.');
     expect(cleanForSpeech('Schau auf https://wetter.de nach (Quelle: DWD).')).toBe('Schau auf nach.');
     expect(cleanForSpeech('[12:30] Termin\n| A | B |\n| 1 | 2 |\n1. Erstens')).toBe('Termin, Erstens');
     expect(cleanForSpeech('Es sind 5 km/h Wind.')).toBe('Es sind 5 Kilometer pro Stunde Wind.');

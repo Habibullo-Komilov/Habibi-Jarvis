@@ -7,9 +7,9 @@ describe('Internet-Recherche erkennen', () => {
   it('Recherche-Fragen', () => {
     for (const t of [
       'Recherchier mal, was ein E-Bike kostet',
-      'Such im Internet nach Pflegeschulen in Beispielstadt',
+      'Such im Internet nach Pflegeschulen in Berlin',
       'Was kostet ein iPhone 17?',
-      'Wann hat der Lidl in Beispielstadt heute geöffnet?',
+      'Wann hat der Lidl in Berlin heute geöffnet?',
       'Wer hat gestern gewonnen beim Fußball?',
       'Wie ist der aktuelle Kurs von Bitcoin?',
       'Schau mal nach, wie die Öffnungszeiten vom Bürgeramt sind'

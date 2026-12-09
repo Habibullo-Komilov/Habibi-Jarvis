@@ -212,13 +212,13 @@ describe('Web-Modul', () => {
   });
   it('Befehle erkennen', () => {
     expect(parseWebModuleCommand('Lies die Webseite example.org und fasse zusammen')).toEqual({ kind: 'read', url: 'https://example.org/' });
-    expect(parseWebModuleCommand('Recherchiere Pflegeausbildung Beispielstadt')).toEqual({ kind: 'research', topic: 'Pflegeausbildung Beispielstadt' });
-    const f = parseWebModuleCommand('Fülle das Formular auf example.org aus: Name=Alex, Ort=Beispielstadt');
+    expect(parseWebModuleCommand('Recherchiere Pflegeausbildung Berlin')).toEqual({ kind: 'research', topic: 'Pflegeausbildung Berlin' });
+    const f = parseWebModuleCommand('Fülle das Formular auf example.org aus: Name=Alex, Ort=Berlin');
     expect(f?.kind).toBe('prepareForm');
     if (f?.kind === 'prepareForm') expect(f.fields.Name).toBe('Alex');
   });
   it('Zusammenfassung mit Mock-Seiteninhalt + Quelle', () => {
-    const page = { url: 'https://example.org/', title: 'Beispiel', text: 'Cookie\nDies ist ein längerer Beispielsatz über Pflege und Gesundheit in Beispielstadt. Noch ein Satz mit wichtigen Informationen für die Ausbildung. Kurzer Satz.' };
+    const page = { url: 'https://example.org/', title: 'Beispiel', text: 'Cookie\nDies ist ein längerer Beispielsatz über Pflege und Gesundheit in Berlin. Noch ein Satz mit wichtigen Informationen für die Ausbildung. Kurzer Satz.' };
     const s = summarizeText(page, 2);
     expect(s.summary).toContain('Beispielsatz');
     expect(s.source).toBe('https://example.org/');

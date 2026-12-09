@@ -5,7 +5,7 @@ import { applyKerstinDefault, NEW_DE_DEFAULT, OLD_DE_DEFAULT } from '../src/shar
 describe('0.95: Bildschirm-Sehen – Sperrliste', () => {
   it('Bank/Passwort/Anmelden/PIN/TAN-Titel werden gesperrt', () => {
     for (const title of [
-      'Online-Banking – Sparkasse Beispielstadt',
+      'Online-Banking – Sparkasse Berlin',
       'Anmelden – Google Konten',
       'Passwort ändern – Microsoft',
       'PayPal Checkout',

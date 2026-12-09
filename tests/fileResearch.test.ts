@@ -41,7 +41,7 @@ function makeFs(files: FakeFile[]): FileSystemFn & { gelesenePfade: string[] } {
   };
 }
 
-const ERLAUBT = ['C:/Users/Test/Pflege'];
+const ERLAUBT = ['C:/Users/User/Pflege'];
 
 function makeIndex(files: FakeFile[], extra?: { pdf?: Record<string, PdfPage[]> }) {
   const fs = makeFs(files);
@@ -60,19 +60,19 @@ function makeIndex(files: FakeFile[], extra?: { pdf?: Record<string, PdfPage[]> 
 
 describe('Pfad-Sicherheit', () => {
   it('normalizePath löst .. auf und vereinheitlicht Slashes', () => {
-    expect(normalizePath('C:\\Users\\Test\\Pflege\\..\\Geheim\\a.txt')).toBe(
-      'c:/Users/Test/Geheim/a.txt',
+    expect(normalizePath('C:\\Users\\User\\Pflege\\..\\Geheim\\a.txt')).toBe(
+      'c:/Users/User/Geheim/a.txt',
     );
-    expect(normalizePath('C:/Users/Test/Pflege/./notizen.txt')).toBe(
-      'c:/Users/Test/Pflege/notizen.txt',
+    expect(normalizePath('C:/Users/User/Pflege/./notizen.txt')).toBe(
+      'c:/Users/User/Pflege/notizen.txt',
     );
   });
 
   it('isPathAllowed blockiert Traversal und Nachbar-Ordner mit gleichem Anfang', () => {
-    expect(isPathAllowed('C:/Users/Test/Pflege/notizen.txt', ERLAUBT)).toBe(true);
-    expect(isPathAllowed('C:/Users/Test/Pflege/unter/karte.md', ERLAUBT)).toBe(true);
-    expect(isPathAllowed('C:/Users/Test/Pflege/../Geheim/passwort.txt', ERLAUBT)).toBe(false);
-    expect(isPathAllowed('C:/Users/Test/Pflege2/datei.txt', ERLAUBT)).toBe(false);
+    expect(isPathAllowed('C:/Users/User/Pflege/notizen.txt', ERLAUBT)).toBe(true);
+    expect(isPathAllowed('C:/Users/User/Pflege/unter/karte.md', ERLAUBT)).toBe(true);
+    expect(isPathAllowed('C:/Users/User/Pflege/../Geheim/passwort.txt', ERLAUBT)).toBe(false);
+    expect(isPathAllowed('C:/Users/User/Pflege2/datei.txt', ERLAUBT)).toBe(false);
     expect(isPathAllowed('../Geheim.txt', ERLAUBT)).toBe(false);
   });
 });
@@ -92,17 +92,17 @@ describe('FileIndex.search', () => {
   it('findet Treffer in Textinhalten mit Datei, Zeile und Ausschnitt', async () => {
     const { index } = makeIndex([
       {
-        path: 'C:/Users/Test/Pflege/notizen.txt',
+        path: 'C:/Users/User/Pflege/notizen.txt',
         content: 'Erste Zeile\nDiabetes: Blutzucker messen\nDritte Zeile',
       },
       {
-        path: 'C:/Users/Test/Pflege/anderes.md',
+        path: 'C:/Users/User/Pflege/anderes.md',
         content: 'Hier geht es um Herz und Kreislauf.',
       },
     ]);
     const hits = await index.search('Diabetes');
     expect(hits).toHaveLength(1);
-    expect(hits[0]?.datei).toBe('c:/Users/Test/Pflege/notizen.txt');
+    expect(hits[0]?.datei).toBe('c:/Users/User/Pflege/notizen.txt');
     expect(hits[0]?.zeile).toBe(2);
     expect(hits[0]?.stelle).toBe('Zeile 2');
     expect(hits[0]?.ausschnitt).toContain('Blutzucker');
@@ -112,12 +112,12 @@ describe('FileIndex.search', () => {
   it('findet Treffer im Dateinamen und in PDFs mit Seitenzahl', async () => {
     const { index } = makeIndex(
       [
-        { path: 'C:/Users/Test/Pflege/diabetes-karten.md', content: 'Karten' },
-        { path: 'C:/Users/Test/Pflege/lehrbuch.pdf', content: '%PDF-fake' },
+        { path: 'C:/Users/User/Pflege/diabetes-karten.md', content: 'Karten' },
+        { path: 'C:/Users/User/Pflege/lehrbuch.pdf', content: '%PDF-fake' },
       ],
       {
         pdf: {
-          'c:/Users/Test/Pflege/lehrbuch.pdf': [
+          'c:/Users/User/Pflege/lehrbuch.pdf': [
             { seite: 1, text: 'Einleitung' },
             { seite: 3, text: 'Diabetes mellitus: Insulin fehlt.' },
           ],
@@ -139,8 +139,8 @@ describe('FileIndex.search', () => {
       async listFiles(): Promise<FileEntry[]> {
         // Böses Dateisystem: gibt auch Dateien außerhalb zurück.
         return [
-          { path: 'C:/Users/Test/Pflege/ok.txt', size: 20 },
-          { path: 'C:/Users/Test/Pflege/../Geheim/passwort.txt', size: 20 },
+          { path: 'C:/Users/User/Pflege/ok.txt', size: 20 },
+          { path: 'C:/Users/User/Pflege/../Geheim/passwort.txt', size: 20 },
           { path: 'C:/Windows/System32/config.txt', size: 20 },
         ];
       },
@@ -158,14 +158,14 @@ describe('FileIndex.search', () => {
 
   it('überspringt Binärdateien, Fremdformate und zu große Dateien', async () => {
     const { fs, index } = makeIndex([
-      { path: 'C:/Users/Test/Pflege/bild.png', content: 'Diabetes' },
-      { path: 'C:/Users/Test/Pflege/kaputt.txt', content: 'Diabetes\u0000binär' },
+      { path: 'C:/Users/User/Pflege/bild.png', content: 'Diabetes' },
+      { path: 'C:/Users/User/Pflege/kaputt.txt', content: 'Diabetes\u0000binär' },
       {
-        path: 'C:/Users/Test/Pflege/riesig.txt',
+        path: 'C:/Users/User/Pflege/riesig.txt',
         content: 'Diabetes',
         size: 5_000_000,
       },
-      { path: 'C:/Users/Test/Pflege/gut.csv', content: 'Thema;Diabetes' },
+      { path: 'C:/Users/User/Pflege/gut.csv', content: 'Thema;Diabetes' },
     ]);
     const hits = await index.search('Diabetes');
     expect(hits).toHaveLength(1);
@@ -177,7 +177,7 @@ describe('FileIndex.search', () => {
   it('begrenzt die Trefferzahl', async () => {
     const zeilen = Array.from({ length: 30 }, (_, i) => `Diabetes Zeile ${i}`).join('\n');
     const { index } = makeIndex([
-      { path: 'C:/Users/Test/Pflege/viele.txt', content: zeilen },
+      { path: 'C:/Users/User/Pflege/viele.txt', content: zeilen },
     ]);
     const hits = await index.search('Diabetes', { maxHits: 5 });
     expect(hits).toHaveLength(5);
@@ -185,7 +185,7 @@ describe('FileIndex.search', () => {
 
   it('liefert ehrlich keine Treffer, wenn nichts passt', async () => {
     const { index } = makeIndex([
-      { path: 'C:/Users/Test/Pflege/notizen.txt', content: 'Nur Herz-Themen.' },
+      { path: 'C:/Users/User/Pflege/notizen.txt', content: 'Nur Herz-Themen.' },
     ]);
     expect(await index.search('Diabetes')).toEqual([]);
     expect(await index.search('Was ist das?')).toEqual(
@@ -205,7 +205,7 @@ describe('answerFromFiles', () => {
   it('baut den Prompt nur aus Treffern und markiert Inhalte als Daten', async () => {
     const { index } = makeIndex([
       {
-        path: 'C:/Users/Test/Pflege/notizen.txt',
+        path: 'C:/Users/User/Pflege/notizen.txt',
         content: 'Diabetes: Blutzucker messen und dokumentieren.',
       },
     ]);
@@ -220,7 +220,7 @@ describe('answerFromFiles', () => {
   it('hängt Quellen an, wenn die LLM-Antwort sie vergisst', async () => {
     const { index } = makeIndex([
       {
-        path: 'C:/Users/Test/Pflege/notizen.txt',
+        path: 'C:/Users/User/Pflege/notizen.txt',
         content: 'Diabetes: Blutzucker messen.',
       },
     ]);
@@ -238,7 +238,7 @@ describe('answerFromFiles', () => {
   it('ohne AnswerFn: ehrliche Treffer-Übersicht mit Quellen', async () => {
     const { index } = makeIndex([
       {
-        path: 'C:/Users/Test/Pflege/notizen.txt',
+        path: 'C:/Users/User/Pflege/notizen.txt',
         content: 'Diabetes: Blutzucker messen.',
       },
     ]);
@@ -252,7 +252,7 @@ describe('answerFromFiles', () => {
   it('LLM-Fehler wird ehrlich gemeldet und Treffer bleiben sichtbar', async () => {
     const { index } = makeIndex([
       {
-        path: 'C:/Users/Test/Pflege/notizen.txt',
+        path: 'C:/Users/User/Pflege/notizen.txt',
         content: 'Diabetes: Blutzucker messen.',
       },
     ]);

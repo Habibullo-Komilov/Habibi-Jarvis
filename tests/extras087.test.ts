@@ -102,7 +102,7 @@ describe('0.87: zweite Prüfung', () => {
     expect(r.flyer.points[1]).toBe('Ruf an: [Telefon]');
     expect(r.notes).toEqual(['das Datum lag in der Vergangenheit – jetzt [Datum]', 'den Ort hatte die KI erfunden – jetzt [Ort]', '3 erfundene Kontaktangaben durch Platzhalter ersetzt']);
     // Ort aus dem Auftrag bleibt
-    expect(reviewFlyer({ ...f, place: 'Beispielstadt' }, 'Sommerfest in Beispielstadt', now).flyer.place).toBe('Beispielstadt');
+    expect(reviewFlyer({ ...f, place: 'Berlin' }, 'Sommerfest in Berlin', now).flyer.place).toBe('Berlin');
     expect(reviewSentence([])).toBe('Zweite Prüfung: alles in Ordnung.');
   });
 });
