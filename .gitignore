@@ -1,68 +1,40 @@
-# Prerequisites
-*.d
+# Abhängigkeiten & Build
+node_modules/
+dist/
+release/
+release-*/
+build-test/
+out/
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
+# Lokale Daten & Geheimnisse – niemals committen
 *.log
-*.bak
-*.swp
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials*
+*secret*
 
-# vcpkg
-vcpkg_installed/
+# App-Daten / Backups
+HABIBI-JARVIS-BACKUP-*/
+*.zip
 
-# debug information files
-*.dwo
+# MediaPipe-Modelle (Download siehe README)
+src/renderer/public/mediapipe/*.task
+src/renderer/public/mediapipe/wasm/
 
-# test output & cache
-Testing/
-.cache/
+# Werkzeuge & lokale Arbeitsordner
+tools-src/
+.claude/
+.agents/
+.swarm/
+.claude-flow/
+.mcp.json
+smoke.png
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,22 @@
+.sign-practice { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sign-practice h3 { margin: 0 0 6px; color: var(--pri); font-size: 13px; }
+.sign-practice__disclaimer, .sign-practice__summary { color: var(--muted); font-size: 11px; }
+.sign-practice__camera { position: relative; display: grid; min-height: 120px; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: rgba(4, 14, 24, .7); color: var(--muted); }
+.sign-practice__camera video { display: none; width: min(100%, 480px); max-height: 240px; object-fit: cover; transform: scaleX(-1); }
+.sign-practice__camera.is-active video { display: block; }
+.sign-practice__camera.is-active span { display: none; }
+.sign-practice__actions, .sign-practice__form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 8px 0; }
+.sign-practice__actions .muted { font-size: 11px; }
+.sign-practice__form label { display: flex; flex: 1; min-width: 150px; flex-direction: column; gap: 4px; color: var(--muted); font-size: 11px; }
+.sign-practice__form input { padding: 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(4, 14, 24, .7); color: var(--text); font: inherit; }
+.sign-practice__prediction { margin: 8px 0; color: var(--pri); font-weight: 600; }
+.sign-practice__status { color: var(--gold); font-size: 11px; }
+.sign-practice__list { max-height: 120px; overflow-y: auto; margin: 8px 0; padding: 0; list-style: none; }
+.sign-practice__list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.sign-seq { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sign-seq h3 { margin: 0 0 6px; color: var(--pri); font-size: 13px; }
+.sign-seq__words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 30px; margin: 8px 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: rgba(4, 14, 24, .5); }
+.sign-seq__chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(80, 220, 255, .15); color: var(--pri); font-weight: 600; font-size: 12px; }
+.sign-seq__chip button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; padding: 0 2px; }
+.sign-seq__alts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--muted); font-size: 11px; }
+.sign-seq__import { cursor: pointer; }
