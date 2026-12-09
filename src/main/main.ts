@@ -105,6 +105,10 @@ import { registerDiagnoseIpc } from './engines/diagnoseIpc';
 import { registerBahnIpc } from './engines/bahnIpc';
 import { registerPhase5Ipc, routerChain, routerQuotaExhausted, routerRecord } from './engines/phase5Ipc';
 import { registerPhase6Ipc } from './engines/phase6Ipc';
+import { registerPhase7Ipc } from './engines/phase7Ipc';
+import { registerPhase8PhoneIpc } from './engines/phase8PhoneIpc';
+import { registerPhase8VideoIpc } from './engines/phase8VideoIpc';
+import { registerPhase8SystemIpc } from './engines/phase8SystemIpc';
 import { registerDevicesIpc } from './engines/devicesIpc';
 import { registerContactsIpc } from './engines/contactsIpc';
 import { MailAccountsStore } from './mailAccounts';
@@ -689,6 +693,10 @@ function registerIpc() {
   registerBahnIpc(ctx, () => win);
   registerPhase5Ipc(ctx, () => win); // 1.0.0 (Phase 5): API-Router, Handy-Steuerung, Video-Werkbank 2.0
   registerPhase6Ipc(ctx, { ask: textEngine.ask, documentsDir: () => path.join(app.getPath('documents'), 'Jarvis-Wissen'), helper: winHelper, window: () => win }); // 1.1.0 (Phase 6): Team, Live-Modi, Offline, RAG, OCR, Recherche, Übersetzer, Video 3.0, Programmierer 2.0
+  registerPhase7Ipc(ctx, { ask: textEngine.ask }); // 1.2.0 (Phase 7): Lokal-Status, Echte Funktionen, Video-Werkbank 4.0
+  registerPhase8PhoneIpc(ctx); // 1.3.0 (Phase 8): Handy-Einrichtungs-Assistent
+  registerPhase8VideoIpc(ctx); // 1.3.0 (Phase 8): Video-Werkbank 5.0
+  registerPhase8SystemIpc(ctx); // 1.3.0 (Phase 8): Sicherheit, Fotos, Zuhause
   registerDevicesIpc(ctx, () => win);
   registerContactsIpc(ctx, () => app.getPath('userData'), () => personal);
   // 0.60: Webseite lesen + zusammenfassen (Adresse aus dem Satz, sonst aus der Zwischenablage)

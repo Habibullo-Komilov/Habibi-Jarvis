@@ -369,6 +369,20 @@ const api: JarvisApi = {
   teamApprove: (taskId, stepId) => ipcRenderer.invoke('team:approve', taskId, stepId),
   teamReject: (taskId, stepId) => ipcRenderer.invoke('team:reject', taskId, stepId),
   teamCancel: (taskId) => ipcRenderer.invoke('team:cancel', taskId),
+  // 1.2.0 (Phase 7): Lokal-Status, Echte Funktionen, Video-Werkbank 4.0
+  localStatus: () => ipcRenderer.invoke('local:status'),
+  functionsProbes: () => ipcRenderer.invoke('functions:probes'),
+  functionsTest: (id) => ipcRenderer.invoke('functions:test', id),
+  video4Plan: (instruction, scenes) => ipcRenderer.invoke('video4:plan', instruction, scenes),
+  video4Render: (plan) => ipcRenderer.invoke('video4:render', plan),
+  // 1.3.0 (Phase 8)
+  phoneProbe: () => ipcRenderer.invoke('phone:probe'),
+  phoneTestClock: (approved) => ipcRenderer.invoke('phone:test-clock', approved),
+  video5Plan: (payload) => ipcRenderer.invoke('video5:plan', payload),
+  video5Render: (payload) => ipcRenderer.invoke('video5:render', payload),
+  securityProbe: (openApprovals) => ipcRenderer.invoke('security:probe', openApprovals),
+  photosScan: (folder) => ipcRenderer.invoke('photos:scan', folder),
+  homeProbe: (devices) => ipcRenderer.invoke('home:probe', devices),
   onTeamProgress: (cb) => {
     const h = (_e: IpcRendererEvent, b: Parameters<typeof cb>[0]) => cb(b);
     ipcRenderer.on('team:progress', h);

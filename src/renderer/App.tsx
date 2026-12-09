@@ -163,6 +163,37 @@ import { BahnPanel } from './components/BahnPanel';
 import { AnatomyPanel } from './components/AnatomyPanel';
 import { PhoneHarnessPanel } from './components/PhoneHarnessPanel';
 import { TeamPanel } from './components/TeamPanel';
+import { PrayerPanel } from './components/PrayerPanel';
+import { CareAgentsPanel } from './components/CareAgentsPanel';
+import { FunctionsPanel } from './components/FunctionsPanel';
+// 1.3.0 (Phase 8): Handy-Assistent, Lernen 3.0, Pflege-Simulationen, Content, Gesundheit, Sicherheit, Fotos, Solo-Firma, Zuhause, Raum, Kosmos-Erweiterungen, Kamera-Hilfe, Prompt-Verbesserer, Nutzung, Avatar-Büro
+import { PhoneSetupPanel } from './components/PhoneSetupPanel';
+import { DevicesOverviewPanel } from './components/DevicesOverviewPanel';
+import { Learning3Panel } from './components/Learning3Panel';
+import { CareSimPanel } from './components/CareSimPanel';
+import { CaseTrainingPanel } from './components/CaseTrainingPanel';
+import { ContentPanel } from './components/ContentPanel';
+import { HealthPanel } from './components/HealthPanel';
+import { SystemSecurityPanel } from './components/SystemSecurityPanel';
+import { PhotoPanel } from './components/PhotoPanel';
+import { SoloPanel } from './components/SoloPanel';
+import { HomePanel } from './components/HomePanel';
+import { RoomPlannerPanel } from './components/RoomPlannerPanel';
+import { KosmosExtraStage } from './components/KosmosExtraStage';
+import { CameraAssistPanel } from './components/CameraAssistPanel';
+import { PromptImproverCard } from './components/PromptImproverCard';
+import { UsageStatsSection } from './components/UsageStatsSection';
+import { AvatarOffice } from './components/AvatarOffice';
+import { advanceWalk, avatarStep, createAvatarLife, idleBehavior, zoneForCommand, type AvatarLifeState, type ZoneId } from '../shared/avatarLife';
+import { gradeCard, newCard, type Grade, type ReviewCard } from '../shared/spacedRepetition';
+import type { FlashcardSuggestion, StudyFact, TenTerm } from '../shared/studySheet';
+import type { KnowledgeEntry } from '../shared/knowledgeNet';
+import type { ContentIdea } from '../shared/contentPipeline';
+import { emptyStats, recordUse, togglePanelHidden, type UsageStats } from '../shared/usageStats';
+import { sleepReminderDue, type SleepReminderSettings } from '../shared/healthPanel';
+import { LocalStatusChip } from './components/LocalStatusChip';
+import { ParticleStage } from './components/ParticleStage';
+import { dueReminder, isSalamGreeting, nextPrayer, salamReply, type PrayerSettings } from '../shared/prayerTimes';
 import { buildPromptFromInput, EFFORT_LEVELS, listTemplates, type EffortLevel, type TemplateId } from '../shared/promptTemplates';
 import { AvatarFigure } from './components/AvatarFigure';
 import { parseBahnCommand } from '../shared/bahn';
@@ -362,6 +393,148 @@ export function App() {
   // 1.1.0 (Phase 6): Agenten-Team + Live-Modi
   const [teamOpen, setTeamOpen] = useState(false);
   const [teamGoal, setTeamGoal] = useState('');
+  // 1.2.0 (Phase 7): Gebetszeiten, Pflege-Agenten, Echte Funktionen, Partikel-Untertitel
+  const [prayerOpen, setPrayerOpen] = useState(false);
+  const [careOpen, setCareOpen] = useState(false);
+  const [careTab, setCareTab] = useState<'agents' | 'morning'>('agents');
+  const [functionsOpen, setFunctionsOpen] = useState(false);
+  // 1.3.0 (Phase 8): Panels, Lernkarten, Content, Nutzung, Avatar-Leben
+  type P8Panel = 'phone-setup' | 'devices' | 'learning3' | 'caresim' | 'cases' | 'content' | 'health' | 'security' | 'photos' | 'solo' | 'home' | 'room' | 'usage' | null;
+  const [p8Panel, setP8Panel] = useState<P8Panel>(null);
+  const [showPromptHelper, setShowPromptHelper] = useState(false);
+  const [reviewCards, setReviewCards] = useState<ReviewCard[]>(() => {
+    try {
+      const raw = localStorage.getItem('jarvis-review-cards');
+      return raw ? (JSON.parse(raw) as ReviewCard[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [contentIdeas, setContentIdeas] = useState<ContentIdea[]>(() => {
+    try {
+      const raw = localStorage.getItem('jarvis-content-ideas');
+      return raw ? (JSON.parse(raw) as ContentIdea[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [usageStats, setUsageStats] = useState<UsageStats>(() => {
+    try {
+      const raw = localStorage.getItem('jarvis-usage-v1');
+      return raw ? (JSON.parse(raw) as UsageStats) : emptyStats();
+    } catch {
+      return emptyStats();
+    }
+  });
+  const noteUse = useCallback((id: string) => {
+    setUsageStats((s) => {
+      const next = recordUse(s, id, new Date());
+      try {
+        localStorage.setItem('jarvis-usage-v1', JSON.stringify(next));
+      } catch {
+        /* Speicher voll – Zähler läuft im Speicher weiter */
+      }
+      return next;
+    });
+  }, []);
+  const openP8 = useCallback(
+    (panel: Exclude<P8Panel, null>, usageId: string) => {
+      noteUse(usageId);
+      setP8Panel(panel);
+    },
+    [noteUse]
+  );
+  const [avatarLife, setAvatarLife] = useState<AvatarLifeState>(() => createAvatarLife(Date.now()));
+  const avatarLifeRef = useRef(avatarLife);
+  avatarLifeRef.current = avatarLife;
+  const p8Say = useCallback((t: string) => {
+    const s = settingsRef.current;
+    speaker.stop();
+    if (t.trim()) speaker.speak(t, voiceOpts(s));
+  }, []);
+  const p8Chat = useCallback((msg: string) => {
+    setMessages((ms) => [...ms, { id: uid(), role: 'assistant', content: msg, createdAt: Date.now() }]);
+  }, []);
+  // Avatar-Leben: Geh-Schritte + Idle-Verhalten (nur Anzeige, Aktionen bleiben echt)
+  useEffect(() => {
+    if (settings.avatarLife === false) return;
+    const iv = window.setInterval(() => {
+      setAvatarLife((prev) => {
+        let next = advanceWalk(prev, 150);
+        next = avatarStep(next, { type: 'idle-tick', nowMs: Date.now() }, Date.now());
+        next = idleBehavior(next, Date.now(), 7);
+        return next;
+      });
+    }, 150);
+    return () => window.clearInterval(iv);
+  }, [settings.avatarLife]);
+  // Avatar reagiert auf Jarvis-Zustand (zuhören/denken/sprechen)
+  useEffect(() => {
+    if (settings.avatarLife === false) return;
+    if (state === 'listening') setAvatarLife((p) => avatarStep(p, { type: 'listening' }, Date.now()));
+    else if (state === 'thinking') setAvatarLife((p) => avatarStep(p, { type: 'thinking' }, Date.now()));
+    else if (state === 'speaking') setAvatarLife((p) => avatarStep(p, { type: 'speaking' }, Date.now()));
+  }, [state, settings.avatarLife]);
+  const anyApprovalPendingRef = useRef(false);
+  // Ruhe-Modus an die Figur melden
+  useEffect(() => {
+    if (settings.avatarLife === false) return;
+    setAvatarLife((p) => avatarStep(p, { type: 'quiet', on: settings.avatarQuiet }, Date.now()));
+  }, [settings.avatarQuiet, settings.avatarLife]);
+  // Schlaf-Erinnerung (Standard AUS, nur wenn im Gesundheits-Panel eingeschaltet)
+  useEffect(() => {
+    const check = () => {
+      try {
+        const raw = localStorage.getItem('jarvis-health-v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as { sleep?: SleepReminderSettings; days?: unknown };
+        if (!parsed.sleep) return;
+        const res = sleepReminderDue(parsed.sleep, new Date());
+        if (res.due && res.message) {
+          p8Chat('🌙 ' + res.message);
+          const s = settingsRef.current;
+          if (s.autoSpeak) speaker.speak(res.message, voiceOpts(s));
+          parsed.sleep = { ...parsed.sleep, lastRemindedDate: new Date().toISOString().slice(0, 10) };
+          localStorage.setItem('jarvis-health-v1', JSON.stringify(parsed));
+        }
+      } catch {
+        /* defekte Daten ignorieren */
+      }
+    };
+    check();
+    const iv = window.setInterval(check, 60_000);
+    return () => window.clearInterval(iv);
+  }, [p8Chat]);
+  // Nutzungs-Zähler für bestehende Panels (nur lokal, keine Inhalte)
+  useEffect(() => {
+    if (teamOpen) noteUse('team');
+  }, [teamOpen, noteUse]);
+  useEffect(() => {
+    if (functionsOpen) noteUse('funktionen');
+  }, [functionsOpen, noteUse]);
+  const [lastCaption, setLastCaption] = useState('');
+  const prayerNotifiedRef = useRef(new Set<string>());
+
+  // 1.2.0 (Phase 7): Gebets-Erinnerung – prüft jede Minute, meldet nur wenn eingeschaltet (Standard AUS)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const s = settingsRef.current;
+      if (!s.prayerReminder) return;
+      const ps: PrayerSettings = {
+        lat: s.prayerLat, lng: s.prayerLng, method: s.prayerMethod, asr: s.prayerAsr,
+        reminderEnabled: s.prayerReminder, reminderMinutesBefore: s.prayerReminderMinutes, soundEnabled: s.prayerSound
+      };
+      const due = dueReminder(new Date(), ps);
+      if (!due) return;
+      const key = due.name + '-' + due.time.toISOString();
+      if (prayerNotifiedRef.current.has(key)) return;
+      prayerNotifiedRef.current.add(key);
+      const msg = '🕌 Erinnerung: ' + due.label + ' ist um ' + due.time.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr.';
+      setMessages((ms) => [...ms, { id: uid(), role: 'assistant', content: msg, createdAt: Date.now() }]);
+      if (s.prayerSound) speaker.speak(msg.replace('🕌 ', ''), voiceOpts(s));
+    }, 60000);
+    return () => window.clearInterval(id);
+  }, []);
   const teamReportedRef = useRef(new Set<string>());
   // 1.0.0 (Phase 5): Prompt-Vorlagen + Arbeitsweise (Schnell/Gründlich)
   const [templateId, setTemplateId] = useState<TemplateId | null>(null);
@@ -948,6 +1121,16 @@ export function App() {
   );
   // 0.38: Gliederung wartet auf Bestätigung (Klick oder „Ja“)
   const [pendingOffice, setPendingOffice] = useState<{ kind: 'pptx' | 'docx'; outline: Outline; topic?: string; wishes?: OfficeWishes } | null>(null);
+  // 1.3.0 (Phase 8): Avatar wartet sichtbar an der Freigabe-Karte (überspringt nie eine Freigabe)
+  const anyApprovalPending = !!(pendingPc || pendingPcExtra || pendingOffice || pendingUi || pendingUpdate || pendingDrive);
+  anyApprovalPendingRef.current = anyApprovalPending;
+  const approvalWasPending = useRef(false);
+  useEffect(() => {
+    if (settingsRef.current.avatarLife === false) return;
+    if (anyApprovalPending && !approvalWasPending.current) setAvatarLife((p) => avatarStep(p, { type: 'approval-needed' }, Date.now()));
+    if (!anyApprovalPending && approvalWasPending.current) setAvatarLife((p) => avatarStep(p, { type: 'approval-done' }, Date.now()));
+    approvalWasPending.current = anyApprovalPending;
+  }, [anyApprovalPending]);
   const pendingOfficeRef = useRef(pendingOffice);
   pendingOfficeRef.current = pendingOffice;
   const buildPendingOffice = useCallback(async () => {
@@ -1081,6 +1264,11 @@ export function App() {
     async (text: string, opts: { voice?: boolean } = {}) => {
       const content = text.trim();
       if (!content || activeReq.current) return;
+      // 1.3.0 (Phase 8): Die Büro-Figur geht sichtbar zum passenden Bereich (echte Aktion läuft normal weiter)
+      if (settingsRef.current.avatarLife !== false) {
+        const zone: ZoneId = zoneForCommand(content);
+        setAvatarLife((p) => avatarStep(p, { type: 'command', target: zone }, Date.now()));
+      }
       // 0.53: Antworten/Steuerwörter/Diktat ans offene Lern-Fenster
       // 0.57: „Ich brauche einen Übersetzer, Deutsch und Persisch“ → Dolmetscher
       const icmd = parseInterpreterCommand(content);
@@ -1161,6 +1349,7 @@ export function App() {
         setMessages((ms) => [...ms, { id: uid(), role: 'user', content, createdAt: now }, { id: uid(), role: 'assistant', content: msg, createdAt: now + 1, ...extra }]);
         setInput('');
         const s = settingsRef.current;
+        setLastCaption(msg);
         if (s.autoSpeak && !phoneQuietRef.current) speaker.speak(msg, voiceOpts(s));
         afterReplyRef.current();
       };
@@ -1767,6 +1956,33 @@ export function App() {
         setTeamOpen(true);
         return reply('Das Team arbeitet an deiner Aufgabe. Ich habe das Team-Panel geöffnet – dort siehst du die Schritte. PC- und Programmierer-Schritte brauchen erst deine Freigabe auf der Karte. Den Bericht bekommst du hier im Chat.');
       }
+      // 1.2.0 (Phase 7): Salam-Gruß, Gebetszeiten, Pflege-Agenten, Echte Funktionen
+      const prayerSettingsOf = (s: Settings): PrayerSettings => ({
+        lat: s.prayerLat, lng: s.prayerLng, method: s.prayerMethod, asr: s.prayerAsr,
+        reminderEnabled: s.prayerReminder, reminderMinutesBefore: s.prayerReminderMinutes, soundEnabled: s.prayerSound
+      });
+      if (isSalamGreeting(content)) {
+        return reply(salamReply(new Date(), prayerSettingsOf(settingsRef.current), settingsRef.current.userName || 'Alex'));
+      }
+      if (/gebetszeit|gebet\b|namaz/i.test(content)) {
+        setPrayerOpen(true);
+        const np = nextPrayer(new Date(), prayerSettingsOf(settingsRef.current));
+        return reply(np ? `Ich habe die Gebetszeiten geöffnet. Das nächste Gebet ist ${np.prayer.label} um ${np.prayer.time.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr.` : 'Ich habe die Gebetszeiten geöffnet.');
+      }
+      if (/morgen-?seite/i.test(content)) {
+        setCareTab('morning');
+        setCareOpen(true);
+        return reply('Hier ist deine Morgen-Seite – Termine, Aufgaben und die nächste Gebetszeit auf einen Blick. Du kannst sie dir auch vorlesen lassen.');
+      }
+      if (/pflege-?agenten/i.test(content)) {
+        setCareTab('agents');
+        setCareOpen(true);
+        return reply('Ich habe die Pflege-Agenten-Karte geöffnet: sechs KI-Helfer für einen Pflegedienst – als Planung zum Lernen, ganz ohne echte Patientendaten.');
+      }
+      if (/echte funktionen|funktionen prüfen|funktionen pruefen|was kannst du wirklich/i.test(content)) {
+        setFunctionsOpen(true);
+        return reply('Ich prüfe ehrlich, was wirklich bereit ist – ohne Fake-Status. Das Ergebnis steht im Panel „Echte Funktionen“.');
+      }
       if (/^\s*(?:öffne\s+|zeig(?:e)?\s+(?:mir\s+)?)?(agenten-?team|mein team|team)\b/i.test(content)) {
         setTeamOpen(true);
         return reply('Ich habe das Agenten-Team geöffnet. Gib eine Aufgabe ein oder sag „Aufgabe: …“ – Jarvis verteilt sie an Recherche, Lernen, Video, PC, Schreiben, Programmieren und Notfall.');
@@ -1996,7 +2212,7 @@ ${rep.message}`);
           return reply(r.ok ? 'Ich habe Google Maps geöffnet.' : 'Google Maps konnte ich nicht öffnen.');
         }
         if (tc.kind === 'route') {
-          if (!tc.dest) return reply('Wohin möchtest du? Sag zum Beispiel: Wie komme ich zum Bahnhof Beispielstadt.');
+          if (!tc.dest) return reply('Wohin möchtest du? Sag zum Beispiel: Wie komme ich zum Bahnhof Berlin.');
           let origin: string | undefined;
           let note = '';
           if (tc.origin === 'home') {
@@ -2690,7 +2906,7 @@ ${rep.message}`);
     }
     setShowCamera(true);
   }, []);
-  // 0.99: „Kamera immer an“ / Live-Sehen – Kamera beim Start automatisch öffnen (nur mit des Nutzers Schalter)
+  // 0.99: „Kamera immer an“ / Live-Sehen – Kamera beim Start automatisch öffnen (nur mit Alexs Schalter)
   const cameraAutoOpened = useRef(false);
   useEffect(() => {
     if (cameraAutoOpened.current) return;
@@ -4359,7 +4575,7 @@ ${rep.message}`);
         </div>
         <Clock />
         <div className="top-actions">
-          <div className="ctl-group" role="group" aria-label="Haupt-Steuerung">
+          <div className="ctl-group" role="group" aria-label="Haupt-Steuerung" style={{ flexWrap: 'wrap', rowGap: 6, maxWidth: '100%' }}>
           <button
             className={'ctl-btn' + (controlActive('hand', { listening: state === 'listening', handOn, coreView: settings.coreView }) ? ' is-active' : '')}
             onClick={() => void window.jarvis.handSet(!handOn)}
@@ -4396,6 +4612,79 @@ ${rep.message}`);
           <button className="ctl-btn" onClick={() => setTeamOpen(true)} title="Agenten-Team: Jarvis verteilt Aufgaben an Recherche, Lernen, Video, PC, Schreiben, Programmieren und Notfall – PC-Schritte nur mit deiner Freigabe. Sag einfach: Aufgabe: …">
             👥 Team
           </button>
+          <button className="ctl-btn" onClick={() => setPrayerOpen(true)} title="Gebetszeiten: alle 5 Zeiten offline berechnet für Berlin, mit Countdown. Erinnerung nur, wenn du sie einschaltest.">
+            🕌 Gebetszeiten
+          </button>
+          <button className="ctl-btn" onClick={() => { setCareTab('agents'); setCareOpen(true); }} title="Pflege-Agenten: Welche KI-Helfer braucht ein Pflegedienst? Planung zum Lernen, keine Patientendaten – plus deine Morgen-Seite.">
+            🏥 Pflege
+          </button>
+          <button className="ctl-btn" onClick={() => setFunctionsOpen(true)} title="Echte Funktionen: ehrlicher Status aus echten Prüfungen – bereit, Einrichtung fehlt oder offline. Kein Fake.">
+            ✅ Funktionen
+          </button>
+          {/* 1.3.0 (Phase 8) */}
+          {!usageStats.hiddenPanels.includes('phone-setup') && (
+            <button className="ctl-btn" onClick={() => openP8('phone-setup', 'handy')} title="Handy einrichten: geführter Assistent in 4 Schritten – Entwickleroptionen, USB-Debugging, Verbindung, Test.">
+              📱 Handy-Einrichtung
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('devices') && (
+            <button className="ctl-btn" onClick={() => openP8('devices', 'geraete')} title="Verbundene Geräte: was geht mit welchem Gerät – Handy, Laptop und später eigene Geräte.">
+              🖥️ Geräte
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('learning3') && (
+            <button className="ctl-btn" onClick={() => openP8('learning3', 'lernen')} title="Lernen 3.0: Wiederholung mit Fälligkeit, Wissens-Netz und Lernblätter aus deinen Karten.">
+              📚 Lernen 3.0
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('caresim') && (
+            <button className="ctl-btn" onClick={() => openP8('caresim', 'simulation')} title="Pflege-Simulationen: Blutkreislauf, Atmung und Blutdruck als Lernmodelle mit Quiz.">
+              🩺 Simulation
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('cases') && (
+            <button className="ctl-btn" onClick={() => openP8('cases', 'falltraining')} title="Fall-Training und Lernspiele: übe Entscheidungen an 6 Fällen – ersetzt keine Ausbildung.">
+              🎓 Fall-Training
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('content') && (
+            <button className="ctl-btn" onClick={() => openP8('content', 'content')} title="Content-Team: Idee → Skript → Video → Post → Zahlen, alles als Entwurf mit Freigabe.">
+              🎬 Content
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('health') && (
+            <button className="ctl-btn" onClick={() => openP8('health', 'gesundheit')} title="Gesundheit: tägliche Häkchen für Schlaf, Bewegung, Wasser und Lernzeit – plus optionale Schlaf-Erinnerung.">
+              ❤️ Gesundheit
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('security') && (
+            <button className="ctl-btn" onClick={() => openP8('security', 'sicherheit')} title="Sicherheit: echte Prüfung von Verbindungen und Windows-Updates – nur Verteidigung.">
+              🛡️ Sicherheit
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('photos') && (
+            <button className="ctl-btn" onClick={() => openP8('photos', 'fotos')} title="Fotos sortieren: lokal nach Datum gruppieren, Duplikate finden – gelöscht wird nie ohne deine Freigabe.">
+              🖼️ Fotos
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('solo') && (
+            <button className="ctl-btn" onClick={() => openP8('solo', 'solo')} title="Solo-Firma: Angebots- und Rechnungs-Entwürfe mit Platzhaltern – keine Steuerberatung.">
+              🧾 Solo-Firma
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('home') && (
+            <button className="ctl-btn" onClick={() => openP8('home', 'zuhause')} title="Zuhause: eigene Geräte im Heimnetz verwalten – nur Geräte, die du selbst verbindest.">
+              🏠 Zuhause
+            </button>
+          )}
+          {!usageStats.hiddenPanels.includes('room') && (
+            <button className="ctl-btn" onClick={() => openP8('room', 'raum')} title="Raum-Planer: Raummaße eingeben, Möbel verschieben, Ansicht von oben.">
+              🛋️ Raum-Planer
+            </button>
+          )}
+          <button className="ctl-btn" onClick={() => openP8('usage', 'nutzung')} title="Nutzung: welche Funktionen du wirklich nutzt – nur lokal gezählt, keine Inhalte, keine Cloud.">
+            📊 Nutzung
+          </button>
           <button
             className={'ctl-btn' + (controlActive('view', { listening: state === 'listening', handOn, coreView: settings.coreView }) ? ' is-active' : '')}
             onClick={() => void saveSettings({ coreView: nextCoreView(settings.coreView) })}
@@ -4415,6 +4704,7 @@ ${rep.message}`);
               {settings.clapWake ? '👏👏' : ''} BEREIT
             </span>
           )}
+          <LocalStatusChip aiMode={settings.aiMode} onToggleLocalOnly={(localOnly) => void saveSettings({ aiMode: localOnly ? 'offline' : 'auto' })} />
           <div className="mode-switch" role="radiogroup" aria-label="Betriebsart">
             {(['auto', 'online', 'offline'] as AiMode[]).map((m) => (
               <button
@@ -4475,8 +4765,41 @@ ${rep.message}`);
           {/* 0.91: HUD-Dashboard nach den Vorlage-Bildern – mit „Design Iron Man“ */}
           {settings.theme === 'ironman' && <HudDashboard level={level} state={state} />}
           {settings.avatarEnabled && settings.avatarFigure !== 'aus' && (
-            <div className="avatar-hud" aria-hidden="true">
-              <AvatarFigure figure={settings.avatarFigure} speaking={state === 'speaking'} gesture={state === 'listening' ? 'denken' : 'ruhig'} />
+            <div className="avatar-hud">
+              {settings.avatarLife !== false ? (
+                <>
+                  <AvatarOffice
+                    figure={settings.avatarFigure}
+                    state={state}
+                    lifeState={avatarLife}
+                    quiet={settings.avatarQuiet}
+                    width={300}
+                    onZonePress={(zone: ZoneId) => {
+                      if (zone === 'team') setTeamOpen(true);
+                      else if (zone === 'wissen') setKnowledgeOpen(true);
+                      else if (zone === 'handy') openP8('phone-setup', 'handy');
+                      else if (zone === 'gebetszeiten') setPrayerOpen(true);
+                      else if (zone === 'funktionen') setFunctionsOpen(true);
+                      else if (zone === 'video') openP8('content', 'content');
+                    }}
+                  />
+                  <div style={{ display: 'flex', gap: 10, fontSize: 12 }}>
+                    <label>
+                      <input type="checkbox" checked={true} onChange={(e) => void saveSettings({ avatarLife: e.target.checked })} /> Figur-Leben
+                    </label>
+                    <label>
+                      <input type="checkbox" checked={settings.avatarQuiet === true} onChange={(e) => void saveSettings({ avatarQuiet: e.target.checked })} /> Ruhe-Modus
+                    </label>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <AvatarFigure figure={settings.avatarFigure} speaking={state === 'speaking'} gesture={state === 'listening' ? 'denken' : 'ruhig'} />
+                  <label style={{ fontSize: 12 }}>
+                    <input type="checkbox" checked={false} onChange={(e) => void saveSettings({ avatarLife: e.target.checked })} /> Figur-Leben an
+                  </label>
+                </>
+              )}
             </div>
           )}
           {settings.coreView === 'livehud' ? (
@@ -4484,7 +4807,37 @@ ${rep.message}`);
             <LiveHud state={state === 'error' ? 'idle' : state} onSettings={() => setShowSettings('general')} />
           ) : settings.coreView === 'cosmos' ? (
             // 0.93: lebendiger Kosmos – Sonne mit Planeten, zustandsreaktiv
-            <CosmosCore state={state === 'error' ? 'idle' : state} />
+            // 1.2.0 (Phase 7): wählbar Kosmos / Partikel-Gesicht mit Live-Untertiteln / humanoide Figur
+            <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+              {settings.kosmosMode === 'extra' ? (
+                <KosmosExtraStage />
+              ) : settings.kosmosMode === 'face' || settings.kosmosMode === 'figure' ? (
+                <ParticleStage
+                  mode={settings.kosmosMode}
+                  state={state === 'error' ? 'idle' : state}
+                  captionText={lastCaption}
+                  say={(t) => {
+                    const s = settingsRef.current;
+                    speaker.stop();
+                    if (t.trim()) speaker.speak(t, voiceOpts(s));
+                  }}
+                />
+              ) : (
+                <CosmosCore state={state === 'error' ? 'idle' : state} />
+              )}
+              <div style={{ position: 'absolute', right: 12, bottom: 12, display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '70%' }}>
+                {([['kosmos', '✨ Kosmos'], ['face', '◉ Gesicht'], ['figure', '🧍 Figur'], ['extra', '🎆 Formen & Szenen']] as const).map(([m, label]) => (
+                  <button
+                    key={m}
+                    className={'btn small' + (settings.kosmosMode === m ? ' primary' : '')}
+                    onClick={() => void saveSettings({ kosmosMode: m })}
+                    title={m === 'face' ? 'Partikel-Gesicht: Jarvis’ Worte werden als Live-Untertitel geformt' : m === 'figure' ? 'Humanoide Partikel-Figur: atmet und leuchtet beim Sprechen' : 'Kosmos 2.0 mit Handsteuerung'}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : settings.coreView === 'core' ? (
             // Teil 6: Drahtgitter-Kugel statt Lichtpunkt-Figur (Wunsch des Inhabers), bis das Gesichts-Hologramm kommt
             <WireSphere
@@ -4733,6 +5086,19 @@ ${rep.message}`);
                 ))}
               </span>
             </div>
+            <button type="button" className="btn small" onClick={() => setShowPromptHelper((v) => !v)} title="Prompt-Verbesserer: macht aus einer vagen Anfrage einen präzisen Prompt – Vorher/Nachher, Ausführung nur nach deinem Klick.">
+              ✨ Prompt verbessern
+            </button>
+            {showPromptHelper && (
+              <PromptImproverCard
+                initialInput={input}
+                onExecute={(prompt: string) => {
+                  setShowPromptHelper(false);
+                  setInput('');
+                  void send(prompt);
+                }}
+              />
+            )}
             <span id="composer-hint" className="sr-only">Enter sendet die Nachricht. Umschalt+Enter fügt einen Zeilenumbruch ein.</span>
             <textarea
               ref={inputRef}
@@ -4800,6 +5166,7 @@ ${rep.message}`);
       </main>
 
       {showCamera && (
+        <>
         <CameraPanel
           mode={lookMode}
           onClose={() => {
@@ -4819,6 +5186,16 @@ ${rep.message}`);
             if (s.autoSpeak) speaker.speak(t, voiceOpts(s));
           }}
         />
+        {/* 1.3.0 (Phase 8): Erkennungs-Kästen (nur Gegenstände/Text) + Müdigkeits-Wächter (Standard AUS) */}
+        <CameraAssistPanel
+          cameraOn={showCamera}
+          onReminder={(msg) => {
+            p8Chat('👁 ' + msg);
+            const s = settingsRef.current;
+            if (s.autoSpeak) speaker.speak(msg, voiceOpts(s));
+          }}
+        />
+        </>
       )}
 
       {review && (
@@ -5071,6 +5448,216 @@ ${rep.message}`);
             speaker.stop();
             if (t.trim()) speaker.speak(t, voiceOpts(s));
           }}
+        />
+      )}
+      {prayerOpen && (
+        <PrayerPanel
+          settings={settings}
+          onSave={(patch) => void saveSettings(patch)}
+          onClose={() => setPrayerOpen(false)}
+          say={(t) => {
+            const s = settingsRef.current;
+            speaker.stop();
+            if (t.trim()) speaker.speak(t, voiceOpts(s));
+          }}
+        />
+      )}
+      {careOpen && (
+        <CareAgentsPanel
+          initialTab={careTab}
+          onClose={() => setCareOpen(false)}
+          say={(t) => {
+            const s = settingsRef.current;
+            speaker.stop();
+            if (t.trim()) speaker.speak(t, voiceOpts(s));
+          }}
+        />
+      )}
+      {/* 1.3.0 (Phase 8): neue Panels */}
+      {p8Panel === 'phone-setup' && (
+        <PhoneSetupPanel onClose={() => setP8Panel(null)} say={p8Say} />
+      )}
+      {p8Panel === 'devices' && (
+        <DevicesOverviewPanel onClose={() => setP8Panel(null)} onOpenPhoneSetup={() => openP8('phone-setup', 'handy')} />
+      )}
+      {p8Panel === 'learning3' && (
+        <Learning3Panel
+          onClose={() => setP8Panel(null)}
+          say={p8Say}
+          cards={reviewCards}
+          onGrade={(cardId: string, grade: Grade) => {
+            setReviewCards((cs) => {
+              const next = cs.map((c) => (c.id === cardId ? gradeCard(c, grade) : c));
+              try {
+                localStorage.setItem('jarvis-review-cards', JSON.stringify(next));
+              } catch {
+                /* ignorieren */
+              }
+              return next;
+            });
+          }}
+          knowledgeEntries={((): KnowledgeEntry[] => {
+            const byTopic = new Map<string, KnowledgeEntry>();
+            for (const c of reviewCards) {
+              const e = byTopic.get(c.topic) ?? { topic: c.topic, sourceFile: 'Eigene Lernkarten', terms: [], cardIds: [] };
+              e.terms.push(...c.front.split(/[^A-Za-zÄÖÜäöüß]+/).filter((w) => w.length > 4));
+              e.cardIds = [...(e.cardIds ?? []), c.id];
+              byTopic.set(c.topic, e);
+            }
+            return [...byTopic.values()];
+          })()}
+          studyTopics={((): { topic: string; facts: StudyFact[] }[] => {
+            const byTopic = new Map<string, StudyFact[]>();
+            for (const c of reviewCards) {
+              const list = byTopic.get(c.topic) ?? [];
+              list.push({ text: c.front + ' – ' + c.back, source: 'Eigene Lernkarte' });
+              byTopic.set(c.topic, list);
+            }
+            return [...byTopic.entries()].map(([topic, facts]) => ({ topic, facts }));
+          })()}
+          studyTerms={reviewCards.slice(0, 10).map((c): TenTerm => ({ term: c.front.slice(0, 40), short: c.back.slice(0, 80), source: 'Eigene Lernkarte' }))}
+          onSaveFlashcards={(suggestions: FlashcardSuggestion[]) => {
+            setReviewCards((cs) => {
+              const next = [...cs, ...suggestions.map((s2) => newCard({ topic: s2.topic, front: s2.front, back: s2.back }))];
+              try {
+                localStorage.setItem('jarvis-review-cards', JSON.stringify(next));
+              } catch {
+                /* ignorieren */
+              }
+              return next;
+            });
+            p8Chat('📚 ' + suggestions.length + ' Lernkarten aus dem Lernblatt gespeichert. Sie erscheinen jetzt bei „Lernen 3.0“ zur Wiederholung.');
+          }}
+        />
+      )}
+      {p8Panel === 'caresim' && <CareSimPanel onClose={() => setP8Panel(null)} say={p8Say} />}
+      {p8Panel === 'cases' && (
+        <CaseTrainingPanel
+          onClose={() => setP8Panel(null)}
+          say={p8Say}
+          onOpenEmergencyGuide={() => {
+            setP8Panel(null);
+            setFirstAidOpen(true);
+          }}
+        />
+      )}
+      {p8Panel === 'content' && (
+        <div className="card" style={{ padding: 12 }}>
+          <ContentPanel
+            initialIdeas={contentIdeas}
+            onIdeasChange={(ideas) => {
+              setContentIdeas(ideas);
+              try {
+                localStorage.setItem('jarvis-content-ideas', JSON.stringify(ideas));
+              } catch {
+                /* ignorieren */
+              }
+            }}
+          />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'health' && (
+        <div className="card" style={{ padding: 12 }}>
+          <HealthPanel />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'security' && (
+        <div className="card" style={{ padding: 12 }}>
+          <SystemSecurityPanel
+            onProbe={async () => {
+              const r = await window.jarvis.securityProbe(anyApprovalPendingRef.current ? 1 : 0);
+              if (!r.ok || !r.value) throw new Error(r.error ?? 'Die Prüfung ist fehlgeschlagen.');
+              return r.value.report;
+            }}
+          />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'photos' && (
+        <div className="card" style={{ padding: 12 }}>
+          <PhotoPanel
+            onScan={async (folder: string) => {
+              const r = await window.jarvis.photosScan(folder);
+              if (!r.ok || !r.value) throw new Error(r.error ?? 'Der Ordner konnte nicht gelesen werden.');
+              return r.value;
+            }}
+          />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'solo' && (
+        <div className="card" style={{ padding: 12 }}>
+          <SoloPanel />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'home' && (
+        <div className="card" style={{ padding: 12 }}>
+          <HomePanel
+            onProbe={async (devices) => {
+              const r = await window.jarvis.homeProbe(devices);
+              if (!r.ok || !r.value) throw new Error(r.error ?? 'Die Prüfung ist fehlgeschlagen.');
+              return r.value.devices;
+            }}
+          />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'room' && (
+        <div className="card" style={{ padding: 12 }}>
+          <RoomPlannerPanel />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {p8Panel === 'usage' && (
+        <div className="card" style={{ padding: 12 }}>
+          <UsageStatsSection
+            stats={usageStats}
+            onTogglePanelHidden={(panelId: string) => {
+              setUsageStats((s) => {
+                const next = togglePanelHidden(s, panelId);
+                try {
+                  localStorage.setItem('jarvis-usage-v1', JSON.stringify(next));
+                } catch {
+                  /* ignorieren */
+                }
+                return next;
+              });
+            }}
+          />
+          <button className="btn small" onClick={() => setP8Panel(null)}>
+            Schließen
+          </button>
+        </div>
+      )}
+      {functionsOpen && (
+        <FunctionsPanel
+          onClose={() => setFunctionsOpen(false)}
+          say={(t) => {
+            const s = settingsRef.current;
+            speaker.stop();
+            if (t.trim()) speaker.speak(t, voiceOpts(s));
+          }}
+          onOpenCamera={() => { setFunctionsOpen(false); setShowCamera(true); }}
+          onOpenPhone={() => { setFunctionsOpen(false); setHarnessOpen(true); }}
+          onOpenKnowledge={() => { setFunctionsOpen(false); setKnowledgeOpen(true); }}
+          onOpenSettings={() => { setFunctionsOpen(false); setShowSettings('general'); }}
         />
       )}
       {teamOpen && (

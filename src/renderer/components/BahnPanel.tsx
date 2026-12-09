@@ -95,7 +95,7 @@ export function BahnPanel({ onClose, say }: Props) {
             {busy ? 'Suche …' : 'Verbindungen suchen'}
           </button>
         </div>
-        <p className="hint">Oder sag einfach: „Zug von Beispielstadt nach Hannover morgen um 8:30“ – und „Überwache meinen Zug“.</p>
+        <p className="hint">Oder sag einfach: „Zug von Berlin nach Hannover morgen um 8:30“ – und „Überwache meinen Zug“.</p>
         {alert && (
           <div className="hint warn" role="alert">
             🔔 {alert}
