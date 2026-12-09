@@ -262,6 +262,20 @@ export interface Settings {
   coreView: 'globe' | 'core' | 'cosmos' | 'livehud';
   /** einmalige Umstellung auf den 3D-Kern als Standard (0.30.1) ist erledigt – danach zählt nur noch die Wahl des Benutzers */
   coreViewMigrated: boolean;
+  /** 1.2.0 (Phase 7): Kosmos-Modus – Kosmos, Partikel-Gesicht mit Live-Untertiteln oder humanoide Figur */
+  kosmosMode: 'kosmos' | 'face' | 'figure' | 'extra';
+  /** 1.2.0 (Phase 7): Gebetszeiten – fester Ort (Standard Berlin), offline berechnet */
+  prayerLat: number;
+  prayerLng: number;
+  prayerMethod: 'MWL' | 'ISNA' | 'Egypt' | 'Diyanet';
+  prayerAsr: 'hanafi' | 'shafii';
+  /** Sanfte Gebets-Erinnerung – Standard AUS, nur nach Einschalten */
+  prayerReminder: boolean;
+  prayerReminderMinutes: number;
+  prayerSound: boolean;
+  // 1.3.0 (Phase 8): lebendige Figur im Büro + Ruhe-Modus
+  avatarLife: boolean;
+  avatarQuiet: boolean;
   /** 3D-Kern: Animationsqualität */
   coreQuality: 'auto' | 'low' | 'medium' | 'high';
   /** 3D-Kern: Partikelanzahl in % der Qualitätsstufe (25 … 200) */
@@ -533,6 +547,16 @@ export const DEFAULT_SETTINGS: Settings = {
   handCameraId: '',
   coreView: 'core',
   coreViewMigrated: false,
+  kosmosMode: 'kosmos',
+  prayerLat: 52.52,
+  prayerLng: 13.405,
+  prayerMethod: 'MWL',
+  prayerAsr: 'hanafi',
+  prayerReminder: false,
+  prayerReminderMinutes: 10,
+  prayerSound: false,
+  avatarLife: true,
+  avatarQuiet: false,
   coreQuality: 'auto',
   coreParticles: 100,
   coreSpeed: 1,
@@ -1033,6 +1057,20 @@ export interface JarvisApi {
   teamReject(taskId: string, stepId: string): Promise<Result<TeamBoardView>>;
   teamCancel(taskId: string): Promise<Result<TeamBoardView>>;
   onTeamProgress(cb: (b: TeamBoardView) => void): () => void;
+  // 1.3.0 (Phase 8): Handy-Einrichtung, Video-Werkbank 5.0, Sicherheit, Fotos, Zuhause
+  phoneProbe(): Promise<Result<import('./phoneSetup').PhoneSetupProbe>>;
+  phoneTestClock(approved: boolean): Promise<Result<{ needsApproval: boolean; clockTestOk: boolean; message: string }>>;
+  video5Plan(payload: Record<string, unknown>): Promise<Result<Record<string, unknown>>>;
+  video5Render(payload: Record<string, unknown>): Promise<Result<{ outputName: string; size: number; seconds: number; verifyOk: boolean; verifyMessage: string }>>;
+  securityProbe(openApprovals: number): Promise<Result<{ report: import('./securityPanel').SecurityReport; netstatRaw: string; updateRaw: string }>>;
+  photosScan(folder: string): Promise<Result<import('./photoOrganizer').PhotoInfo[]>>;
+  homeProbe(devices: import('./homePanel').HomeDevice[]): Promise<Result<{ devices: import('./homePanel').HomeDevice[]; notes: string[] }>>;
+  /** 1.2.0 (Phase 7): „100% lokal“-Status, Echte-Funktionen-Proben, Video-Werkbank 4.0 */
+  localStatus(): Promise<Result<import('./localStatus').LocalStatus>>;
+  functionsProbes(): Promise<Result<import('./functionStatus').FunctionProbes>>;
+  functionsTest(id: string): Promise<Result<string>>;
+  video4Plan(instruction: string, scenes: { text: string }[]): Promise<Result<{ plan: import('./videoWorkbench4').CutPlan; beforeAfter: import('./videoWorkbench4').BeforeAfter }>>;
+  video4Render(plan: import('./videoWorkbench4').CutPlan): Promise<Result<WbRenderResult & { srtName?: string }>>;
   /** 1.1.0 (Phase 6): Offline-Status (Ollama-Modelle, Whisper, STT-Quelle) */
   offlineStatus(): Promise<Result<OfflineStatusView>>;
   /** 1.1.0 (Phase 6): RAG-Wissensbasis */

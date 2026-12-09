@@ -355,7 +355,7 @@ export function reelArgs(input: string, output: string, opts: { keep?: { start: 
 
 /**
  * Agenten-Reel: Clip 1 (Gesicht) + Clip 2 (Bildschirm-Aktion) hart verbunden, beide 9:16,
- * Text-Schild eingebrannt, optionale Musik (nur des Nutzers Datei) mit Lautstärke + Ausblendung,
+ * Text-Schild eingebrannt, optionale Musik (nur Alexs Datei) mit Lautstärke + Ausblendung,
  * Loop-Schnitt (harter Rücksprung, kein Fade), Export 1080×1920.
  */
 export function agentReelArgs(

@@ -69,7 +69,7 @@ export function parseTravelCommand(text: string, now = new Date(), ctx: { lastDe
   const low = t.toLowerCase();
   if (low.length > 160) return null;
 
-  // Heimadresse: „Meine Adresse ist Bahnhofstraße 5, Beispielstadt“ / „Ich wohne in der Bahnhofstraße 5 in Beispielstadt“
+  // Heimadresse: „Meine Adresse ist Bahnhofstraße 5, Berlin“ / „Ich wohne in der Bahnhofstraße 5 in Berlin“
   const home = t.match(/^(?:meine (?:heim|wohn)?adresse ist|ich wohne (?:in der |in |am |an der )?)\s*(.{3,120})$/i);
   if (home && STREET.test(home[1])) return { kind: 'setHome', address: home[1].trim() };
 
@@ -126,7 +126,7 @@ export function parseTravelCommand(text: string, now = new Date(), ctx: { lastDe
     }
   }
 
-  // Weg: „Wie komme ich nach Hannover“, „Route zum Bahnhof Beispielstadt mit dem Fahrrad“, „Wann fährt der nächste Zug nach Hamburg“
+  // Weg: „Wie komme ich nach Hannover“, „Route zum Bahnhof Berlin mit dem Fahrrad“, „Wann fährt der nächste Zug nach Hamburg“
   const routeStart =
     /^(wie komm(e|t|en) (ich|man|wir)|wie fahr(e|t|en) (ich|man|wir)|route|weg|navigier\w*|navigation|zeig (mir )?den weg|bring mich|fahrplan|(zug|bahn|bus)verbindung(en)?|verbindung(en)?|wann fährt|wann fahren|welcher bus fährt|welche bahn fährt|nächste[rn]? (zug|bus|bahn|verbindung))\b/;
   if (routeStart.test(low)) {
@@ -146,7 +146,7 @@ export function parseTravelCommand(text: string, now = new Date(), ctx: { lastDe
     }
   }
 
-  // Ort zeigen: „Wo ist der Bahnhof Beispielstadt“, „Zeig mir die Bahnhofstraße 5 in Beispielstadt auf der Karte“, „Such Rathaus Beispielstadt in Google Maps“
+  // Ort zeigen: „Wo ist der Bahnhof Berlin“, „Zeig mir die Bahnhofstraße 5 in Berlin auf der Karte“, „Such Rathaus Berlin in Google Maps“
   const wo = t.match(/^(?:wo (?:ist|liegt|befindet sich))\s+(.{2,120})$/i);
   if (wo && !/\b(mein|meine|meinen|die liste|der akku|das fenster)\b/i.test(wo[1])) return { kind: 'place', query: wo[1].replace(/^(der|die|das)\s+/i, '').trim() };
   const map = t.match(/^(?:zeig(?:e)?(?: mir)?|such(?:e)?|finde?|öffne)\s+(.{2,120}?)\s+(?:auf|in|bei|mit)\s+(?:der\s+)?(?:karte|google maps|maps)$/i);

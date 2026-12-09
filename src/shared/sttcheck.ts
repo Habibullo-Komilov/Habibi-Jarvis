@@ -99,7 +99,7 @@ export const WHISPER_PROMPT = (typeof process !== 'undefined' && process.env?.JA
 
 /** Sätze, die Whisper aus Video-Untertiteln gelernt hat und bei Stille oder am Ende erfindet */
 const PHANTOM =
-  /^(vielen )?dank(e)?( schön| sehr)?( (fürs|für's|für das) (zusehen|zuschauen|zuhören))\b|^(vielen dank|danke) für ihre aufmerksamkeit|^untertitel(ung)?\b|^bis zum nächsten mal|^(abonniert|abonniere|abonnieren|like und abonnier)|^copyright|^www\.|^swr \d{4}|^(thank you|thanks) for watching|^продолжение следует|^субтитры|^редактор субтитров|^jarvis,? [a-zäöüß]+$|^(danke|vielen dank) für (die|diese) sendung|^(und )?tschüss$|^wir sehen uns( im nächsten video)?/iu;
+  /^(vielen )?dank(e)?( schön| sehr)?( (fürs|für's|für das) (zusehen|zuschauen|zuhören))\b|^(vielen dank|danke) für ihre aufmerksamkeit|^untertitel(ung)?\b|^bis zum nächsten mal|^(abonniert|abonniere|abonnieren|like und abonnier)|^copyright|^www\.|^swr \d{4}|^(thank you|thanks) for watching|^продолжение следует|^субтитры|^редактор субтитров|^jarvis,? habibullo$|^(danke|vielen dank) für (die|diese) sendung|^(und )?tschüss$|^wir sehen uns( im nächsten video)?/iu;
 /** reiner Dank – allein nach einem entfernten Fantasie-Satz fast immer auch erfunden („Danke für die Sendung. Vielen Dank.“) */
 const THANKS_ONLY = /^((vielen )?dank(e)?( schön| sehr)?|danke dir)[.!…]*$/i;
 
@@ -118,7 +118,7 @@ export function stripPhantoms(text: string): string {
 
 // ---------- 0.36: bekannte Verhörer bei Befehlen korrigieren ----------
 /** Wortliste für die Online-Erkennung (Groq versteht längere Hinweise gut) */
-export const GROQ_PROMPT = 'Hallo Jarvis, ich spreche Deutsch. Öffne Word, PowerPoint, Excel, Explorer. Präsentation, Ausarbeitung, Pflege, Dekubitus, Gebärdensprache, Mikrofon, Bluetooth-Einstellungen, Dunkelmodus.';
+export const GROQ_PROMPT = 'Hallo Jarvis, ich spreche Deutsch. Öffne Word, PowerPoint, Excel, Explorer. Präsentation, Ausarbeitung, Pflege, Dekubitus, Berlin, Gebärdensprache, Alex, Alex, Mikrofon, Bluetooth-Einstellungen, Dunkelmodus.';
 
 /** 0.37: Sätze in fremder Schrift (z. B. Isländisch „Hvað er þetta?“ – von der Erkennung bei Geräusch erfunden) verwerfen */
 // nur nordische Sonderzeichen – Kyrillisch/Persisch (Russisch, Tadschikisch) bleiben erlaubt

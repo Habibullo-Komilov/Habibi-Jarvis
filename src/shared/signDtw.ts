@@ -1,6 +1,6 @@
 // 0.94: Gebärden-Erkennung mit Zeitfolgen (DTW) – rein lokal, nur Landmarken-Zahlen, keine Bilder.
 // Jede Gebärde wird als Folge normalisierter Handmerkmale (siehe signPose.ts, 132 Werte je Bild)
-// gespeichert. Erkennung per Dynamic Time Warping gegen des Nutzers eigene Beispiele – robust bei
+// gespeichert. Erkennung per Dynamic Time Warping gegen Alexs eigene Beispiele – robust bei
 // unterschiedlicher Geschwindigkeit. Keine Cloud, kein großes Modell. Reine Logik (testbar).
 import { SIGN_POSE_FEATURE_LENGTH } from './signPose';
 

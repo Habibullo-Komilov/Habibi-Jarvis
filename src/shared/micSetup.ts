@@ -2,7 +2,7 @@
 export const MIC_SENTENCES = [
   'Jarvis, öffne Word.',
   'Erstelle eine Präsentation über Dekubitus.',
-  'Wie wird das Wetter morgen in Beispielstadt?',
+  'Wie wird das Wetter morgen in Berlin?',
   'Setz Milch und Brot auf die Einkaufsliste.',
   'Sprich bitte etwas langsamer.',
   'Erinnere mich morgen um neun Uhr an den Arzttermin.',

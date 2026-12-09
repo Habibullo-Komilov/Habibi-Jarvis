@@ -125,7 +125,7 @@ function firstSentences(text: string, n: number): string {
   return text.split(/(?<=[.!?])\s+/).slice(0, n).join(' ');
 }
 
-/** Markiert die Prüfkarte als bestätigt (nach des Nutzers Kontrolle). */
+/** Markiert die Prüfkarte als bestätigt (nach Alexs Kontrolle). */
 export function confirmCard(card: ReadCard): ReadCard {
   return { ...card, confirmed: true };
 }
