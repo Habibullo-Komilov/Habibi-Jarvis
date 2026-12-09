@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { STYLE_CARDS } from '../../shared/videoWorkbench';
 import { fmtTime, parseTime } from '../../shared/videoEdit';
 import type { Video3StatusView, WbPlanView, WbRenderResult, WbVideoInfo } from '../../shared/types';
+import type { BeforeAfter, CutPlan } from '../../shared/videoWorkbench4';
+import { VideoWorkbench5Section, type Video5RenderRequest } from './VideoWorkbench5Section';
 
 interface SceneRow {
   text: string;
@@ -26,6 +28,40 @@ export function VideoWorkbenchSection({ onDone }: { onDone: (msg: string) => voi
   const [v3Template, setV3Template] = useState('pflege-erklaerung');
   const [v3Approved, setV3Approved] = useState(false);
   const [v3Done, setV3Done] = useState<WbRenderResult | null>(null);
+  // 1.2.0 (Phase 7): Werkbank 4.0 – Schnitt per Anweisung (Plan → Freigabe-Karte → Render)
+  const [v4Instruction, setV4Instruction] = useState('Hook vorne, Untertitel groß, Musik leise, Logo am Ende, 30 Sekunden');
+  const [v4Plan, setV4Plan] = useState<CutPlan | null>(null);
+  const [v4BeforeAfter, setV4BeforeAfter] = useState<BeforeAfter | null>(null);
+  const [v4Approved, setV4Approved] = useState(false);
+  const [v4Done, setV4Done] = useState<(WbRenderResult & { srtName?: string }) | null>(null);
+
+  const plan4 = async () => {
+    setError('');
+    const texts = scenes.map((sc) => sc.text.trim()).filter(Boolean);
+    if (!texts.length) return setError('Bitte Szenen-Texte eingeben (oben) – Werkbank 4.0 baut daraus den Schnittplan.');
+    setBusy('Schnittplan wird gebaut …');
+    const r = await window.jarvis.video4Plan(v4Instruction, texts.map((text) => ({ text })));
+    setBusy('');
+    if (!r.ok || !r.value) return setError(r.error ?? 'Schnittplan fehlgeschlagen.');
+    setV4Plan(r.value.plan);
+    setV4BeforeAfter(r.value.beforeAfter);
+    setV4Approved(false);
+    setV4Done(null);
+  };
+
+  const render4 = async () => {
+    if (!v4Plan) return setError('Bitte zuerst den Schnittplan erstellen.');
+    if (!v4Approved) return setError('Bitte erst die Freigabe-Karte bestätigen.');
+    setError('');
+    setBusy('Werkbank 4.0 rendert …');
+    setPct(0);
+    const r = await window.jarvis.video4Render(v4Plan);
+    setBusy('');
+    setPct(null);
+    if (!r.ok || !r.value) return setError(r.error ?? 'Werkbank-4.0-Render fehlgeschlagen.');
+    setV4Done(r.value);
+    onDone(`Werkbank 4.0 fertig: ${r.value.outputName}. ${r.value.verifyMessage}`);
+  };
 
   useEffect(() => window.jarvis.onWbProgress(setPct), []);
   useEffect(() => {
@@ -242,6 +278,80 @@ export function VideoWorkbenchSection({ onDone }: { onDone: (msg: string) => voi
         <p className="hint">Werkbank-3.0-Status wird geprüft …</p>
       )}
       <p className="hint">Es wird nie etwas überschrieben oder hochgeladen. HyperFrames rendert HTML-Animationen; fehlt die CLI, rendert ehrlich FFmpeg dieselben Vorlagen.</p>
+
+      <h4 style={{ marginTop: 18 }}>Werkbank 4.0 – Schnitt per Anweisung</h4>
+      <p className="hint">Beschreibe den Schnitt in deinen Worten. Jarvis baut einen Schnittplan als Freigabe-Karte – gerendert wird erst nach deiner Freigabe. Szenen-Texte kommen aus den Szenen oben.</p>
+      <div className="row">
+        <input
+          className="input"
+          style={{ flex: 1 }}
+          value={v4Instruction}
+          onChange={(e) => {
+            setV4Instruction(e.target.value);
+            setV4Plan(null);
+            setV4Approved(false);
+          }}
+          placeholder="z. B. Hook vorne, Untertitel groß, Musik leise, Logo am Ende, 30 Sekunden"
+          aria-label="Schnitt-Anweisung"
+        />
+        <button className="btn" type="button" disabled={!!busy} onClick={() => void plan4()}>
+          Schnittplan erstellen
+        </button>
+      </div>
+      {v4Plan && (
+        <div className="card" style={{ padding: 12, marginTop: 10 }}>
+          <strong>Freigabe-Karte – Schnittplan</strong>
+          <p>{v4Plan.summary}</p>
+          <ol>
+            {v4Plan.scenes.map((s) => (
+              <li key={s.id}>
+                {s.startSec.toFixed(1)}–{s.endSec.toFixed(1)} s · {s.kind === 'hook' ? 'Hook' : s.kind === 'logo' ? 'Logo' : s.kind === 'cta' ? 'Ende' : 'Szene'}: {s.text ?? ''}
+              </li>
+            ))}
+          </ol>
+          {v4BeforeAfter && (
+            <>
+              <p>
+                <strong>{v4BeforeAfter.beforeLabel}</strong> → <strong>{v4BeforeAfter.afterLabel}</strong>
+              </p>
+              <ul>
+                {v4BeforeAfter.checks.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {!v4Approved ? (
+            <button className="btn primary" type="button" disabled={!!busy} onClick={() => setV4Approved(true)}>
+              Freigabe-Karte: So rendern
+            </button>
+          ) : (
+            <button className="btn primary" type="button" disabled={!!busy} onClick={() => void render4()}>
+              Jetzt rendern (Werkbank 4.0)
+            </button>
+          )}
+        </div>
+      )}
+      {v4Done && (
+        <div className="transfer-result" style={{ marginTop: 10 }}>
+          <p>
+            ✓ {v4Done.outputName}
+            {v4Done.srtName ? ` + ${v4Done.srtName}` : ''} · {v4Done.seconds} s Renderzeit
+          </p>
+          <p>{v4Done.verifyMessage}</p>
+        </div>
+      )}
+      <VideoWorkbench5Section
+        onDone={onDone}
+        onRequestRender={(req: Video5RenderRequest) => {
+          void (async () => {
+            const r = await window.jarvis.video5Render({ kind: req.kind, approved: true, ...req.raw });
+            if (r.ok && r.value) onDone(`Video-Werkbank 5.0: ${r.value.verifyMessage} Datei: ${r.value.outputName}`);
+            else onDone(`Video-Werkbank 5.0: Rendern fehlgeschlagen – ${r.error ?? 'unbekannter Fehler'}`);
+          })();
+        }}
+      />
+      <p className="hint">Untertitel kommen ehrlich aus dem Skript (Szenen-Texte mit Plan-Zeiten) – als SRT-Datei und, wenn gewünscht, eingebrannt. Ergebnis: Dokumente\Jarvis-Projekte\Video-Werkbank-4.</p>
     </div>
   );
 }

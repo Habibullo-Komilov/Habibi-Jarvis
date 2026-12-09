@@ -67,7 +67,7 @@ function parseWhen(text: string, now: Date): string {
 
 /**
  * Bahn-Befehle verstehen:
- * „Zug von Beispielstadt nach Hannover morgen um 8:30“ · „Zug nach Hannover“ (Start = Heimatort) ·
+ * „Zug von Berlin nach Hannover morgen um 8:30“ · „Zug nach Hannover“ (Start = Heimatort) ·
  * „Überwache meinen Zug nach Hannover“ · „Überwache meinen Zug“ (zuletzt gesuchte Fahrt).
  */
 export function parseBahnCommand(text: string, opts: { home?: string; now?: Date } = {}): BahnCommand | null {

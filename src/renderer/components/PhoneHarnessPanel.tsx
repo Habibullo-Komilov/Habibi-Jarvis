@@ -1,4 +1,4 @@
-// 1.0.0 (Phase 5): Handy-Steuerung – Jarvis steuert des Nutzers Handy per ADB, aber nur mit Freigabekarte.
+// 1.0.0 (Phase 5): Handy-Steuerung – Jarvis steuert Alexs Handy per ADB, aber nur mit Freigabekarte.
 // Anrufe brauchen zwei Bestätigungen. Banking-, Passwort-Apps und Notrufnummern sind immer blockiert.
 // Not-Aus stoppt alles sofort. Protokoll zeigt jede Aktion (Nummern maskiert).
 import { useEffect, useState } from 'react';

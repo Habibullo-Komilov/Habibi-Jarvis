@@ -948,7 +948,7 @@ export function SettingsPanel({ settings, onChange, onClose, onClearHistory, onT
               <input
                 className="input"
                 value={settings.emergencyAddress}
-                placeholder="z. B. Musterstraße 1, 12345 Beispielstadt"
+                placeholder="z. B. Musterstraße 1, 31785 Berlin"
                 onChange={(e) => onChange({ emergencyAddress: e.target.value })}
               />
               <label className="field-label">Vertrauensperson (Name)</label>

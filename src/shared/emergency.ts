@@ -157,7 +157,7 @@ export interface TrustedMessageInput {
   userName: string;
   /** Notfall-Adresse aus den Einstellungen (kann leer sein) */
   address: string;
-  /** Ort (z. B. Beispielstadt) */
+  /** Ort (z. B. Berlin) */
   place: string;
   answers: EmergencyAnswers;
   testMode: boolean;

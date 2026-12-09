@@ -28,7 +28,7 @@ export const FEATURE_REGISTRY: FeatureEntry[] = [
   { id: 'mic-test', label: 'Mikrofon-Test', via: ['menu'], example: 'Einstellungen → Stimme → Mikrofon einrichten' },
   { id: 'mail', label: 'E-Mail / Postfach', via: ['menu', 'voice'], example: 'Postfach-Panel links' },
   { id: 'calendar', label: 'Kalender', via: ['menu'], example: 'Kalender-Panel links' },
-  { id: 'weather', label: 'Wetter', via: ['menu'], example: 'Wetter-Panel links' },
+  { id: 'weather', label: 'Wetter Berlin', via: ['menu'], example: 'Wetter-Panel links' },
   { id: 'notes-memory', label: 'Notizen & Gedächtnis', via: ['menu', 'voice'], example: 'Einstellungen → Kontakte & Notizen' },
   { id: 'pc-guard', label: 'PC-Befehle (Herunterfahren/Sperren/Papierkorb)', via: ['voice'], example: 'Fahr den PC herunter', parser: 'pc' },
   { id: 'pc-settings', label: 'Windows-Einstellungen öffnen', via: ['voice'], example: 'Öffne die Bluetooth-Einstellungen', parser: 'pcExtra' },

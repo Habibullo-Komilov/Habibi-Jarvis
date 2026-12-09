@@ -3,6 +3,15 @@
 // erst nach Freigabe auf der Karte – nichts wird automatisch gesendet oder ausgeführt.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ResearchReportView, TeamBoardView, TranslateResultView } from '../../shared/types';
+import { AgentNetwork } from './AgentNetwork';
+import {
+  compareSoloVsTeam,
+  reviewAgentRun,
+  supervisorSummary,
+  type AgentStepResult,
+  type SoloTeamComparison,
+  type SupervisorReview,
+} from '../../shared/agentSupervisor';
 
 interface Props {
   onClose: () => void;
@@ -90,6 +99,7 @@ export function TeamPanel({ onClose, say, onReport, initialGoal }: Props) {
 
         {tab === 'team' && (
           <>
+            {board && <AgentNetwork board={board} />}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))', gap: 8, margin: '10px 0' }}>
               {(board?.cards ?? []).map((c) => (
                 <div key={c.agentId} className="card" style={{ padding: 10 }}>
@@ -118,6 +128,7 @@ export function TeamPanel({ onClose, say, onReport, initialGoal }: Props) {
               <button className="btn" onClick={() => void window.jarvis.teamRun().then((r) => r.ok && r.value && setBoard(r.value))}>Team starten</button>
             </div>
             {msg && <div className="hint" role="status">{msg}</div>}
+            {board && <SupervisorCard board={board} onReport={onReport} />}
             {(board?.tasks ?? []).slice().reverse().map((t) => (
               <div key={t.id} className="card" style={{ marginTop: 10, padding: 12 }}>
                 <strong>{t.titel}</strong> <span className="hint">({STATUS_LABEL[t.status] ?? t.status})</span>
@@ -164,6 +175,66 @@ export function TeamPanel({ onClose, say, onReport, initialGoal }: Props) {
         {tab === 'recherche' && <ResearchTab say={say} onReport={onReport} />}
         {tab === 'uebersetzen' && <TranslateTab say={say} />}
       </div>
+    </div>
+  );
+}
+
+
+/** 1.3.0 (Phase 8): Supervisor prüft fertige Team-Läufe ehrlich nach. */
+function SupervisorCard({ board, onReport }: { board: TeamBoardView; onReport: (text: string) => void }) {
+  const [comparison, setComparison] = useState<SoloTeamComparison | null>(null);
+  const finished = [...board.tasks].reverse().find((t) => t.status === 'erledigt' || t.status === 'fehlgeschlagen');
+  if (!finished) return null;
+  const steps: AgentStepResult[] = finished.schritte.map((st) => ({
+    agentId: st.agentId,
+    title: st.beschreibung,
+    output: st.ergebnisText ?? '',
+    sources: st.quellen.map((q) => q.label),
+    error: st.fehler,
+  }));
+  const review: SupervisorReview = reviewAgentRun(steps);
+  const selftest = () => {
+    const t0 = performance.now();
+    const soloReview = reviewAgentRun([
+      { agentId: 'solo', title: 'Gesamt-Ergebnis (ein Agent)', output: steps.map((x) => x.output).join('\n'), sources: steps.flatMap((x) => x.sources ?? []) },
+    ]);
+    const soloMs = Math.max(1, Math.round(performance.now() - t0));
+    const t1 = performance.now();
+    const teamReview = reviewAgentRun(steps);
+    const teamMs = Math.max(1, Math.round(performance.now() - t1));
+    setComparison(
+      compareSoloVsTeam(
+        { durationMs: soloMs, errorCount: soloReview.issues.length, resultCount: 1 },
+        { durationMs: teamMs, errorCount: teamReview.issues.length, resultCount: steps.length }
+      )
+    );
+  };
+  return (
+    <div className="card" style={{ padding: 12, marginTop: 10 }}>
+      <strong>🛡️ Supervisor-Prüfung</strong>{' '}
+      <span className="badge">{review.verdict === 'geprüft' ? '✅ geprüft' : '⚠️ unsicher – bitte prüfen'}</span>
+      <p>{supervisorSummary(review)}</p>
+      {review.issues.length > 0 && (
+        <ul style={{ paddingLeft: 18 }}>
+          {review.issues.map((i, k) => (
+            <li key={k}>{i}</li>
+          ))}
+        </ul>
+      )}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn small" onClick={selftest}>
+          Selbsttest: Team gegen Einzel-Agent
+        </button>
+        <button className="btn small" onClick={() => onReport(`Supervisor-Prüfung (${finished.titel}): ${supervisorSummary(review)}${review.issues.length ? '\n' + review.issues.map((i) => '• ' + i).join('\n') : ''}`)}>
+          Prüfung in den Chat
+        </button>
+      </div>
+      {comparison && (
+        <p>
+          Ergebnis: <strong>{comparison.winner === 'unentschieden' ? 'Unentschieden' : comparison.winner === 'team' ? 'Team besser' : 'Einzel-Agent besser'}</strong> – {comparison.reason}
+        </p>
+      )}
+      <p className="hint">Die Prüfung ist eine ehrliche Heuristik (Vollständigkeit, Quellen, Widersprüche) – kein Beweis für Richtigkeit.</p>
     </div>
   );
 }
